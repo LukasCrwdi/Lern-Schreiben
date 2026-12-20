@@ -257,7 +257,7 @@ function layoutText(text){
 /* ---------- Zustand ---------- */
 var KEY='lesenschreiben-v2',OLD='lesenschreiben-v1',ST=['neu','lernen','kann','sicher'];
 function today(o){var d=new Date();if(o)d.setDate(d.getDate()+o);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
-function blank(){return {v:2,P:{},custom:[],finger:false,speak:true,stars:0,day:{d:'',stars:0,pages:{}},streak:{last:'',n:0},fresh:[],newZoo:[],words:{},seenHint:false,soundSet:1,setNames:['Papa','Satz 2','Satz 3']}}
+function blank(){return {v:2,P:{},custom:[],finger:false,speak:true,stars:0,day:{d:'',stars:0,pages:{}},streak:{last:'',n:0},fresh:[],newZoo:[],words:{},seenHint:false,size:30,pen:3,soundSet:1,setNames:['Papa','Satz 2','Satz 3']}}
 function num(v,max){return typeof v==='number'&&isFinite(v)&&v>=0?Math.min(max||99999,Math.floor(v)):0}
 function str(v,re){return typeof v==='string'&&re.test(v)?v:''}
 var WRE=/^[A-Za-zäöüÄÖÜß]{1,20}$/,DRE=/^\d{4}-\d{1,2}-\d{1,2}$/;
@@ -267,7 +267,7 @@ function sanitize(o){
     r.P[id]={st:ST.indexOf(p.st)>=0?p.st:'neu',U:num(p.U,999),L:num(p.L,999),rec:num(p.rec,999),days:Array.isArray(p.days)?p.days.filter(function(d){return DRE.test(d)}).slice(-10):[]}});
   if(Array.isArray(o.custom))r.custom=o.custom.filter(function(w){return typeof w==='string'&&WRE.test(w)}).slice(0,60);
   if(typeof o.finger==='boolean')r.finger=o.finger;if(typeof o.speak==='boolean')r.speak=o.speak;
-  r.stars=num(o.stars);r.seenHint=o.seenHint===true;if([1,2,3].indexOf(o.soundSet)>=0)r.soundSet=o.soundSet;if(Array.isArray(o.setNames))o.setNames.slice(0,3).forEach(function(n,i){if(typeof n==='string'&&n.trim())r.setNames[i]=n.trim().slice(0,20)});
+  r.stars=num(o.stars);r.seenHint=o.seenHint===true;if(typeof o.size==='number'&&o.size>=15&&o.size<=60)r.size=Math.round(o.size);if(typeof o.pen==='number'&&o.pen>=1&&o.pen<=6)r.pen=Math.round(o.pen);if([1,2,3].indexOf(o.soundSet)>=0)r.soundSet=o.soundSet;if(Array.isArray(o.setNames))o.setNames.slice(0,3).forEach(function(n,i){if(typeof n==='string'&&n.trim())r.setNames[i]=n.trim().slice(0,20)});
   if(o.day&&typeof o.day==='object'){r.day.d=str(o.day.d,DRE);r.day.stars=num(o.day.stars,9999);if(o.day.pages&&typeof o.day.pages==='object')Object.keys(o.day.pages).forEach(function(k){if(/^[a-zäöü]{1,3}:[UL]$/.test(k))r.day.pages[k]=num(o.day.pages[k],99)})}
   if(o.streak&&typeof o.streak==='object'){r.streak.last=str(o.streak.last,DRE);r.streak.n=num(o.streak.n,9999)}
   ['fresh','newZoo'].forEach(function(k){if(Array.isArray(o[k]))r[k]=o[k].filter(function(id){return !!U[id]}).slice(0,40)});
@@ -411,7 +411,7 @@ function Writer(host,text,opt){
   function size(){
     var r=wr.getBoundingClientRect();W=Math.max(60,Math.floor(r.width));H=Math.max(60,Math.floor(r.height));
     [bg,dr].forEach(function(c){c.width=W*dpr;c.height=H*dpr;c.style.width=W+'px';c.style.height=H+'px'});
-    s=Math.min(H*.82/1.5,W*(opt.margin?.7:.84)/lay.width);x0=(W-lay.width*s)/2;base=(H-1.5*s)/2+1.0*s;drawBg();redraw();
+    var sz=(S.size||30)/100;s=Math.min(H*(opt.margin?sz:sz*1.13),W*(opt.margin?.5:.8)/lay.width);x0=(W-lay.width*s)/2;base=(H-1.5*s)/2+1.0*s;drawBg();redraw();
   }
   function lineAt(c,v,cl,w,dash){c.beginPath();if(c.setLineDash)c.setLineDash(dash||[]);c.strokeStyle=cl;c.lineWidth=w;c.moveTo(m,Y(v));c.lineTo(W-m,Y(v));c.stroke();if(c.setLineDash)c.setLineDash([])}
   function drawBg(){
@@ -433,7 +433,7 @@ function Writer(host,text,opt){
       c.save();c.translate(X(p1[0]),Y(p1[1]));c.rotate(ang);c.fillStyle='#2a9d8f';c.beginPath();c.moveTo(z,0);c.lineTo(-z*.45,-z*.7);c.lineTo(-z*.45,z*.7);c.closePath();c.fill();c.restore();
     });
   }
-  function wOf(p){return Math.max(5,s*.075)*(p.pen&&p.p>0?(.65+.7*p.p):1)}
+  function wOf(p){return Math.max(2,s*(.025+.01*(S.pen||3)))*(p.pen&&p.p>0?(.65+.7*p.p):1)}
   function seg(a,b){var c=dr.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.lineCap='round';c.lineJoin='round';c.strokeStyle=col;c.lineWidth=wOf(b);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke()}
   function dot(p){var c=dr.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.beginPath();c.fillStyle=col;c.arc(p.x,p.y,wOf(p)/2,0,7);c.fill()}
   function redraw(){var c=dr.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);strokes.forEach(function(st){if(st.length===1)dot(st[0]);else for(var i=1;i<st.length;i++)seg(st[i-1],st[i])})}
@@ -449,7 +449,8 @@ function Writer(host,text,opt){
     var list=e.getCoalescedEvents?e.getCoalescedEvents():[e];if(!list||!list.length)list=[e];
     for(var i=0;i<list.length;i++){var p=pt(list[i]),l=cur[cur.length-1];if(Math.hypot(p.x-l.x,p.y-l.y)<1.2)continue;cur.push(p);seg(l,p)}
   });
-  function up(e){if(!cur||e.pointerId!==cur.id)return;cur=null;if(opt.auto)idle=setTimeout(autoCheck,opt.wait||850)}
+  function up(e){if(!cur||e.pointerId!==cur.id)return;cur=null;if(opt.auto&&enough())idle=setTimeout(autoCheck,opt.wait||2500)}
+  function enough(){var need=lay.strokes.filter(function(q){return !q.dot}).length,n=0;strokes.forEach(function(st){var l=0;for(var i=1;i<st.length;i++)l+=Math.hypot(st[i].x-st[i-1].x,st[i].y-st[i-1].y);if(l/s>=.08)n++});return n>=need}
   dr.addEventListener('pointerup',up);dr.addEventListener('pointercancel',up);
   ['touchstart','touchmove'].forEach(function(n){dr.addEventListener(n,function(e){e.preventDefault()},{passive:false})});
   var ft=null;function flash(t,ms){msg.textContent=t;clearTimeout(ft);ft=setTimeout(function(){msg.textContent=''},ms||1800)}
@@ -468,24 +469,25 @@ function Writer(host,text,opt){
     if(opt.word){
       var N=64*Math.max(1,Math.round(TB.w/.5)),t=seqOf(T,N),c=seqOf(long,N);
       var sx=Math.max(.6,Math.min(1.6,(TB.w+.1)/(CB.w+.1))),sy=Math.max(.6,Math.min(1.6,(TB.h+.1)/(CB.h+.1)));sc=0;
-      for(var i=0;i<N;i++)sc+=Math.hypot(t[i][0]-TB.cx-(c[i][0]-CB.cx)*sx,t[i][1]-TB.cy-(c[i][1]-CB.cy)*sy);sc/=N;ok=sc<=.23;
+      for(var i=0;i<N;i++)sc+=Math.hypot(t[i][0]-TB.cx-(c[i][0]-CB.cx)*sx,t[i][1]-TB.cy-(c[i][1]-CB.cy)*sy);sc/=N;ok=sc<=.28;
     }else{
       var M=64,t2=seqOf(T,M),c2=seqOf(long,M);
       function nm(p,B){var k=1/Math.max(B.w,B.h,.25);return p.map(function(q){return [(q[0]-B.cx)*k,(q[1]-B.cy)*k]})}
       t2=nm(t2,bx(t2));c2=nm(c2,bx(c2));sc=0;for(var j=0;j<M;j++)sc+=Math.hypot(t2[j][0]-c2[j][0],t2[j][1]-c2[j][1]);sc/=M;
       var size=CB.h/(TB.h||1),off=Math.hypot(TB.cx-CB.cx,TB.cy-CB.cy);
-      ok=sc<=.15&&size>.45&&size<1.9&&off<.5;
-      if(sc<=.15&&!ok)return {ok:false,sc:sc,hint:size<=.45?'Etwas größer schreiben':'Auf die Linien schreiben'};
+      ok=sc<=.2&&size>.4&&size<2.2&&off<.65;
+      if(sc<=.2&&!ok)return {ok:false,sc:sc,hint:size<=.4?'Etwas größer schreiben':'Auf die Linien schreiben'};
     }
     if(ok)return {ok:true,sc:sc};
     var f=long[0][0],ts=T[0][0],hint=Math.hypot(f[0]-ts[0]-(CB.cx-TB.cx),f[1]-ts[1]-(CB.cy-TB.cy))>.3?'Beim grünen Punkt anfangen ●':'Schau dir die Form nochmal an.';
     return {ok:false,sc:sc,hint:hint};
   }
   function autoCheck(){var r=check();if(r.short)return;opt.onResult&&opt.onResult(r.ok,r.hint)}
+  function submit(){clearTimeout(idle);if(!strokes.length){flash('Erst schreiben ✏️');return}var r=check();if(r.short){flash('Schreibe das ganze Zeichen.');return}opt.onResult&&opt.onResult(r.ok,r.hint)}
   var ro=window.ResizeObserver?new ResizeObserver(function(){size()}):null;
   if(ro)ro.observe(wr);else window.addEventListener('resize',size);
   size();
-  return {check:check,flash:flash,clear:function(){strokes=[];cur=null;clearTimeout(idle);redraw()},hasInk:function(){return strokes.length>0},color:function(c){col=c;redraw()},setGhost:function(g){ghost=g;drawBg()}};
+  return {check:check,submit:submit,flash:flash,clear:function(){strokes=[];cur=null;clearTimeout(idle);redraw()},hasInk:function(){return strokes.length>0},color:function(c){col=c;redraw()},setGhost:function(g){ghost=g;drawBg()}};
 }
 
 /* ---------- Navigation ---------- */
@@ -505,7 +507,7 @@ VIEWS.home=function(){
   v.innerHTML='<div class="home"><button class="go" id="go">▶ Los geht\'s</button>'+
    '<div class="goal">Heute: '+Math.min(S.day.stars,GOAL)+' von '+GOAL+' ⭐'+(stk?' · 🔥 '+stk:'')+'<div class="gbar"><i style="width:'+pct+'%"></i></div></div>'+
    '<div class="row"><button class="bt c" id="zoo">🦒 Mein Zoo</button><button class="bt a" id="free">🔤 Frei üben</button></div>'+
-   '<div class="hint">Version 5 · Laute: '+esc(S.setNames[S.soundSet-1])+'</div>'+(S.seenHint?'':'<div class="notice">Für Eltern: Zahnrad gedrückt halten. Dort kannst du den Stand anpassen und den Spielstand sichern.</div>')+'</div>';
+   '<div class="hint">Version 7 · Laute: '+esc(S.setNames[S.soundSet-1])+'</div>'+(S.seenHint?'':'<div class="notice">Für Eltern: Zahnrad gedrückt halten. Dort kannst du den Stand anpassen und den Spielstand sichern.</div>')+'</div>';
   $('#go').onclick=function(){S.seenHint=true;save();go('session')};
   $('#zoo').onclick=function(){go('zoo')};$('#free').onclick=function(){go('free')};
   var t=null,g=$('#gear');
@@ -611,7 +613,7 @@ function levels(n){return n<8?['full','full','full','faint','faint']:n<16?['full
 function stepPage(id,c,my){return new Promise(function(resolve){
   var u=U[id],ch=c==='U'?u.up:u.lo,p=P(id),lv=levels(p[c]+(p.st==='kann'||p.st==='sicher'?8:0)),idx=0,busy=false,ws=[];
   var v=$('#view');
-  v.innerHTML='<div class="stage"><div class="row"><span class="unit">'+esc(ch)+'</span><button class="btn sec small" id="snd">🔊</button><span class="banner">Schreibe '+(u.up?(c==='U'?'groß':'klein'):'')+' 5 Mal</span></div><div class="cells" id="cells"></div><div class="row"><button class="btn sec small" id="clr">🗑 Nochmal</button><button class="btn sec small" id="cnt">✔ zählt (Eltern)</button></div></div>';
+  v.innerHTML='<div class="stage"><div class="row"><span class="unit">'+esc(ch)+'</span><button class="btn sec small" id="snd">🔊</button><span class="banner">Schreibe '+(u.up?(c==='U'?'groß':'klein'):'')+' 5 Mal</span></div><div class="cells" id="cells"></div><div class="row"><button class="btn sec small" id="clr">🗑 Nochmal</button><button class="btn" id="fin" style="padding:18px 46px;font-size:26px">✅ Fertig</button><button class="btn sec small" id="cnt">✔ zählt (Eltern)</button></div></div>';
   $('#snd').onclick=function(){playLaut(id)};
   var cells=$('#cells');
   if(ch.length>1)cells.className+=' wide';
@@ -634,10 +636,11 @@ function stepPage(id,c,my){return new Promise(function(resolve){
         cellEl(idx).classList.add('act');busy=false;
       },350);
     }else{
-      SFX.bonk();w.flash(h,1500);setTimeout(function(){if(my!==tok)return;w.clear();busy=false},1300);
+      SFX.bonk();w.flash(h,2600);setTimeout(function(){if(my!==tok)return;w.clear();busy=false},2400);
     }
   }
   $('#clr').onclick=function(){if(idx<5){ws[idx].clear();busy=false}};
+  $('#fin').onclick=function(){if(idx<5&&!busy)ws[idx].submit()};
   $('#cnt').onclick=function(){if(idx<5&&ws[idx].hasInk()){busy=false;res(true)}};
 })}
 
@@ -729,7 +732,7 @@ function parentArea(){
   m.innerHTML='<div class="pcard"><h2>Elternbereich</h2>'+
    '<h3>Stand der Buchstaben</h3><p class="hint">Die App schaltet neue Buchstaben selbst frei, sobald höchstens zwei gerade gelernt werden. Ein Buchstabe wird „sicher“, wenn er groß und klein je 25 Mal (bei „kann“: 10 Mal) richtig geschrieben wurde, an mindestens 3 Tagen, und im Laut-Spiel 3 Mal erkannt wurde. Antippen ändert den Stand: neu → lernt → kann → sicher.</p><div class="chips" id="chips">'+chips()+'</div>'+
    '<h3>Eigene Wörter</h3><textarea id="cw" rows="2">'+esc(S.custom.join(', '))+'</textarea><p class="hint">Mit Komma trennen. Ein Wort erscheint erst, wenn alle seine Laute freigeschaltet sind.</p><button class="btn small" id="cwS">Wörter speichern</button>'+
-   '<h3>Einstellungen</h3><label><input type="checkbox" id="fg"'+(S.finger?' checked':'')+'> Auch mit dem Finger schreiben</label><label><input type="checkbox" id="sp"'+(S.speak?' checked':'')+'> Anweisungen vorlesen</label><p class="hint">Bessere Stimme für Wörter: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch, dort eine „erweiterte“ Stimme laden. Die App nimmt sie automatisch. Aktuell: '+esc(deVoice?deVoice.name:'Standard')+'</p>'+
+   '<h3>Einstellungen</h3><label>Buchstabengröße: <b id="szV">'+S.size+' %</b><br><input type="range" id="sz" min="15" max="60" step="5" value="'+S.size+'" style="width:100%"></label><label>Strichdicke beim Schreiben: <b id="pnV">'+S.pen+'</b><br><input type="range" id="pn" min="1" max="6" step="1" value="'+S.pen+'" style="width:100%"></label><p class="hint">Größe = Höhe eines Großbuchstabens im Kästchen. Gilt ab der nächsten Schreibseite.</p><label><input type="checkbox" id="fg"'+(S.finger?' checked':'')+'> Auch mit dem Finger schreiben</label><label><input type="checkbox" id="sp"'+(S.speak?' checked':'')+'> Anweisungen vorlesen</label><p class="hint">Bessere Stimme für Wörter: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch, dort eine „erweiterte“ Stimme laden. Die App nimmt sie automatisch. Aktuell: '+esc(deVoice?deVoice.name:'Standard')+'</p>'+
    '<h3>Laute</h3><p class="hint">Satz 1 sind deine eingebauten Aufnahmen. In Satz 2 und 3 kannst du einzelne Laute neu aufnehmen, zum Beispiel nach dem Gespräch mit der Lehrerin. Was du dort nicht neu aufnimmst, kommt aus Satz 1. Die App schneidet jede Aufnahme automatisch zu.</p><div class="row" style="justify-content:flex-start" id="sets"></div><div id="setEd"></div>'+
    '<h3>Sicherung</h3><p class="hint">Der Spielstand liegt nur in Safari auf diesem iPad. Sichere ihn ab und zu.</p><div class="row" style="justify-content:flex-start"><button class="btn small" id="ex">Spielstand sichern</button><button class="btn sec small" id="im">Datei laden</button><button class="btn sec small" id="imT">Text einfügen</button><button class="btn sec small" id="rs">Alles zurücksetzen</button></div><input type="file" id="imF" accept=".json,application/json,text/plain" hidden><textarea id="tx" rows="4" style="display:none;margin-top:8px"></textarea><div class="row" style="justify-content:flex-start"><button class="btn small" id="txOk" style="display:none">Übernehmen</button></div><p class="hint" id="pm"></p>'+
    '<div class="row" style="margin-top:16px"><button class="btn" id="close">Fertig</button></div></div>';
@@ -773,6 +776,8 @@ function parentArea(){
   drawSets();
   $('#cwS',m).onclick=function(){var parts=$('#cw',m).value.split(/[,;\n]+/).map(function(x){return x.trim()}).filter(function(x){return WRE.test(x)});S.custom=parts.slice(0,60);save();
     var off=parts.filter(function(w){return !wordAvail(w)});pm(parts.length+' Wörter gespeichert.'+(off.length?' Noch nicht freigeschaltet: '+off.join(', '):''))};
+  $('#sz',m).oninput=function(e){S.size=+e.target.value;$('#szV',m).textContent=S.size+' %';save()};
+  $('#pn',m).oninput=function(e){S.pen=+e.target.value;$('#pnV',m).textContent=S.pen;save()};
   $('#fg',m).onchange=function(e){S.finger=e.target.checked;save()};
   $('#sp',m).onchange=function(e){S.speak=e.target.checked;save()};
   function toB64(blob){return readAB(blob).then(function(ab){var u=new Uint8Array(ab),s='';for(var i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)})}
