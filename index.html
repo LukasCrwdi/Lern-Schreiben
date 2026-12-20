@@ -167,8 +167,8 @@ function label(id){var u=U[id];return u.up?u.up+' '+u.lo:u.lo}
 var GOAL=25;
 var TREAS=['💎','👑','🪙','🗝️','🧭','🏆','🔮','🎈','🪀','🧸','🚀','🦄','🌈','⭐','🍭','🎁'];
 var ANIMALS=['🐒','🐻','🐘','🦊','🦒','🐰','🦔','🐱','🦁','🐭','🐧','🐯','🦓','🐋','🐸','🦆','🦉','🐢','🐶','🐑','🦜','🐝','🦋','🦙','🐨'];
-var RAW='Feder🪶;Gabel🍴;Radio📻;Jacke🧥;Tasse☕;Nadel🪡;Leiter🪜;Pinsel🖌️;König🤴;Schere✂️;Äpfel🍏;Affe🐒;Ampel🚦;Amsel🐦;Ameise🐜;Ananas🍍;Apfel🍎;Auto🚗;Ball⚽;Banane🍌;Baum🌳;Biene🐝;Bein🦵;Bio🥬;Brot🍞;Buch📖;Bus🚌;Dino🦖;Dose🥫;Ei🥚;Eis🍦;Elefant🐘;Ente🦆;Esel;Eule🦉;Fisch🐟;Frosch🐸;Fuchs🦊;Giraffe🦒;Gitarre🎸;Hai🦈;Hand✋;Hase🐰;Haus🏠;Hemd👕;Hose👖;Hund🐶;Hut🎩;Igel🦔;Insel🏝️;Kamel🐪;Katze🐱;Koala🐨;Kuh🐮;Kuchen🍰;Lama🦙;Lampe💡;Limo🥤;Lupe🔍;Maus🐭;Mais🌽;Mama👩;Maske🎭;Melone🍉;Mond🌙;Mund👄;Nase👃;Nudel🍝;Nuss🥜;Ohr👂;Oma👵;Opa👴;Orange🍊;Papa👨;Pilz🍄;Pinguin🐧;Papagei🦜;Rad🚲;Rakete🚀;Rose🌹;Robbe🦭;Salami;Sofa🛋️;Sonne☀️;Seil;Schaf🐑;Schuh👟;Stern⭐;Tee🍵;Tiger🐯;Tomate🍅;Tor🥅;Uhr⏰;Ufo🛸;Vogel🐦;Wal🐋;Wolke☁️;Wurm;Zebra🦓;Zug🚆';
-var BUILTIN=RAW.split(';').map(function(x){var m=/^([A-Za-zäöüÄÖÜß]+)(.*)$/.exec(x);return {w:m[1],e:m[2]||''}});
+var RAW='Oma👵;Opa👴;Mama👩;Papa👨;Ei🥚;Eis🍦;Uhr⏰;Ohr👂;Ente🦆;Esel;Rose🌹;Nase👃;Sonne☀️;Sofa🛋️;Lama🦙;Lampe💡;Limo🥤;Lupe🔍;Maus🐭;Mais🌽;Mond🌙;Mund👄;Nuss🥜;Seil;Rad🚲;Tee🍵;Tor🥅;Salami;Insel🏝️;Salat🥗;Sand;Meer🌊;Tier;Ritter;Reis🍚;Rock;Mut;Tal;Ton;Netz;Rot;Ameise🐜;Ampel🚦;Amsel🐦;Affe🐒;Ananas🍍;Apfel🍎;Auto🚗;Arm💪;Ast;Auge👁️;Insekt;Iltis;Oase;Orange🍊;Ofen;Onkel;Eule🦉;Elefant🐘;Igel🦔;Ufo🛸;Hase🐰;Hand✋;Hund🐶;Hut🎩;Haus🏠;Hemd👕;Hose👖;Hahn🐓;Haar;Hals;Herd;Heft;Helm;Hilfe;Dach;Dose🥫;Dino🦖;Daumen👍;Dorf;Durst;Dame;Wal🐋;Wurm;Wolke☁️;Wind💨;Wald🌲;Wasser💧;Wiese;Wand;Wurst🌭;Wolf🐺;Wort;Fuß🦶;Feder🪶;Fenster;Fahne;Fee🧚;Feuer🔥;Fell;Film;Fest;Finger;Fahrrad🚲;Fuchs🦊;Flasche🍼;Flamme;Fliege🪰;Frau;Freund;Floh;Flur;Dusche🚿;Deckel;Dieb;Dunkel;Schaf🐑;Schuh👟;Schule🏫;Schere✂️;Schiff🚢;Schal🧣;Schnee❄️;Schwein🐖;Schlange🐍;Schloss🏰;Schrank;Schwan🦢;Schnecke🐌;Tisch;Fisch🐟;Busch;Ball⚽;Baum🌳;Biene🐝;Bein🦵;Bio🥬;Brot🍞;Buch📖;Bus🚌;Banane🍌;Bett🛏️;Bild;Brille👓;Brücke🌉;Blume🌸;Blatt🍃;Bär🐻;Berg⛰️;Birne🍐;Boot⛵;Bohne;Bauer;Burg🏰;Butter🧈;Besen;Bad🛁;Kuh🐮;Kuchen🍰;Katze🐱;Kamel🐪;Koala🐨;König🤴;Kind;Kerze🕯️;Kuss;Karte;Käse🧀;Kopf;Korb🧺;Kette;Kirche⛪;Kran;Knie;Kleid👗;Kreis;Krone👑;Kasten;Gabel🍴;Giraffe🦒;Gitarre🎸;Garten;Gans🪿;Geld💰;Glas🥛;Gras;Gurke🥒;Gold;Gast;Grill;Pilz🍄;Pinguin🐧;Papagei🦜;Pinsel🖌️;Puppe🪆;Post;Platz;Pfanne🍳;Pferd🐴;Pfeil🏹;Pfote🐾;Pflaume;Planet🪐;Pizza🍕;Pudding;Puzzle🧩;Paket📦;Zebra🦓;Zug🚆;Zahn🦷;Zelt⛺;Zwerg;Zitrone🍋;Zucker;Zimmer;Zeit;Ziege🐐;Zirkus🎪;Zaun;Zange;Zwiebel🧅;Zauber🪄;Zahl;Zeh;Reifen;Käfer🐞;Euro💶;Teufel;Tüte;Küche;Milch🥛;Nacht🌙;Lachen;Drache🐉;Bach;Licht;Becher;Mücke;Tochter;Joghurt;Jacke🧥;Junge👦;Jahr;Juli;Jäger;Jubel;Stern⭐;Stein;Stuhl🪑;Stift✏️;Stadt🏙️;Straße🛣️;Strand🏖️;Storch;Stall;Stock;Stimme;Spiel🎮;Spinne🕷️;Spiegel🪞;Sport;Spaß;Spaten;Sprache;Vogel🐦;Vase;Vater;Vier4️⃣;Vulkan🌋;Violine🎻;Brief✉️;Ziel;Kiwi🥝;Liebe❤️;Lied🎵;Topf;Pfeffer;Pfütze;Strumpf;Schnupfen;Äpfel🍏;Ärmel;Mädchen👧;Nägel;Räder;Städte;Löwe🦁;Öl;Möwe;Röhre;Löffel🥄;Körper;Töpfe;Vögel;Brötchen;Übung;Tür🚪;Füße;Küken🐥;Mühle;Gürtel;Stühle;Brüder;Hühner;Quelle;Quark;Quadrat;Qualle🪼;Quatsch;Taxi🚕;Hexe🧙;Boxer;Axt🪓;Mixer;Yoga🧘;Baby👶;Handy📱;Pony;Computer💻;Clown🤡;Camping⛺;Cola;Chor;Chef;Abendbrot;Spielplatz;Schmetterling🦋;Kindergarten;Krokodil🐊;Kartoffel🥔;Erdbeere🍓;Schokolade🍫;Regenbogen🌈;Feuerwehr🚒;Hubschrauber🚁;Eichhörnchen🐿️;Nashorn🦏;Nilpferd🦛;Tomate🍅;Gummibärchen;Marienkäfer;Kürbis🎃;Zahnbürste🪥;Fernseher📺;Regenschirm☂️;Geschenk🎁;Geburtstag🎂;Weihnachten🎄;Schneemann⛄';
+var BUILTIN=RAW.split(';').map(function(x,i){var m=/^([A-Za-zäöüÄÖÜß]+)(.*)$/.exec(x);return {w:m[1],e:m[2]||'',i:i}});
 
 /* Wort in Laut-Einheiten zerlegen */
 var VOW='aeiouäöü';
@@ -545,7 +545,7 @@ VIEWS.home=function(){
   v.innerHTML='<div class="home"><button class="go" id="go">▶ Los geht\'s</button>'+
    '<div class="goal">Heute: '+Math.min(S.day.stars,GOAL)+' von '+GOAL+' ⭐'+(stk?' · 🔥 '+stk:'')+'<div class="gbar"><i style="width:'+pct+'%"></i></div></div>'+
    '<div class="row"><button class="bt c" id="zoo">🦒 Mein Zoo</button><button class="bt c" id="mapB" style="background:#8ecae6">🗺️ Abenteuer</button><button class="bt a" id="free">🔤 Frei üben</button></div>'+
-   '<div class="hint">Version 15 · Laute: '+esc(S.setNames[S.soundSet-1])+'</div>'+(S.seenHint?'':'<div class="notice">Für Eltern: Zahnrad gedrückt halten. Dort kannst du den Stand anpassen und den Spielstand sichern.</div>')+'</div>';
+   '<div class="hint">Version 16 · Laute: '+esc(S.setNames[S.soundSet-1])+'</div>'+(S.seenHint?'':'<div class="notice">Für Eltern: Zahnrad gedrückt halten. Dort kannst du den Stand anpassen und den Spielstand sichern.</div>')+'</div>';
   $('#go').onclick=function(){S.seenHint=true;save();go('session')};
   $('#zoo').onclick=function(){go('zoo')};$('#mapB').onclick=function(){go('map')};$('#free').onclick=function(){go('free')};
   var t=null,g=$('#gear');
@@ -569,11 +569,11 @@ function pickPages(n){
   }
   return res;
 }
-function allWords(){return BUILTIN.concat(S.custom.map(function(w){return {w:w,e:''}}))}
+function allWords(){return BUILTIN.concat(S.custom.map(function(w){return {w:w,e:'',i:9999}}))}
 function wordUnits(w){var sg=segment(w);return sg?sg.map(function(x){return x.u}):null}
 function wordAvail(w){var us=wordUnits(w);return !!us&&us.every(unlocked)}
 function availWords(){return allWords().filter(function(x){return wordAvail(x.w)})}
-function pickWords(n){var p=availWords();return shuffle(p).sort(function(a,b){return (S.words[a.w]||0)-(S.words[b.w]||0)}).slice(0,n)}
+function pickWords(n){var p=availWords();return p.sort(function(a,b){return (S.words[a.w]||0)-(S.words[b.w]||0)||a.i-b.i}).slice(0,n)}
 function lev(a,b){var m=[],i,j;for(i=0;i<=a.length;i++)m[i]=[i];for(j=0;j<=b.length;j++)m[0][j]=j;for(i=1;i<=a.length;i++)for(j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1].toLowerCase()===b[j-1].toLowerCase()?0:1));return m[a.length][b.length]}
 function distractor(t){
   var c=availWords().filter(function(x){return x.w!==t.w});if(c.length<2)c=allWords().filter(function(x){return x.w!==t.w});
