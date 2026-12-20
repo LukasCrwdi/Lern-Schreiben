@@ -73,6 +73,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 .lbtn{border:0;border-radius:14px;background:#fff;font-size:30px;font-family:inherit;color:var(--ink);padding:4px 0;box-shadow:0 3px 0 rgba(0,0,0,.12)}
 .lbtn.mute{opacity:.45}
 .big1{flex:1;min-height:200px;position:relative;box-shadow:0 4px 0 rgba(0,0,0,.12);border-radius:26px}
+.pair{display:inline-flex;align-items:flex-end;background:#fff;border-radius:18px;padding:2px 14px;box-shadow:0 3px 0 rgba(0,0,0,.1)}
+.pair span{font-size:44px;padding:0 6px;line-height:1.15}
+.pair .cur{font-size:60px;color:var(--acc);border-bottom:5px solid var(--sun)}
+.pair .oth{opacity:.4}
 .unit{display:inline-block;font-size:46px;padding:0 12px;border-radius:18px;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.1)}
 </style>
 
@@ -541,7 +545,7 @@ VIEWS.home=function(){
   v.innerHTML='<div class="home"><button class="go" id="go">▶ Los geht\'s</button>'+
    '<div class="goal">Heute: '+Math.min(S.day.stars,GOAL)+' von '+GOAL+' ⭐'+(stk?' · 🔥 '+stk:'')+'<div class="gbar"><i style="width:'+pct+'%"></i></div></div>'+
    '<div class="row"><button class="bt c" id="zoo">🦒 Mein Zoo</button><button class="bt c" id="mapB" style="background:#8ecae6">🗺️ Abenteuer</button><button class="bt a" id="free">🔤 Frei üben</button></div>'+
-   '<div class="hint">Version 14 · Laute: '+esc(S.setNames[S.soundSet-1])+'</div>'+(S.seenHint?'':'<div class="notice">Für Eltern: Zahnrad gedrückt halten. Dort kannst du den Stand anpassen und den Spielstand sichern.</div>')+'</div>';
+   '<div class="hint">Version 15 · Laute: '+esc(S.setNames[S.soundSet-1])+'</div>'+(S.seenHint?'':'<div class="notice">Für Eltern: Zahnrad gedrückt halten. Dort kannst du den Stand anpassen und den Spielstand sichern.</div>')+'</div>';
   $('#go').onclick=function(){S.seenHint=true;save();go('session')};
   $('#zoo').onclick=function(){go('zoo')};$('#mapB').onclick=function(){go('map')};$('#free').onclick=function(){go('free')};
   var t=null,g=$('#gear');
@@ -692,7 +696,9 @@ function levels(n){return n<8?['full','full','full','faint','faint']:n<16?['full
 function stepPage(id,c,my){return new Promise(function(resolve){
   var u=U[id],ch=c==='U'?u.up:u.lo,p=P(id),lv=levels(p[c]+(p.st==='kann'||p.st==='sicher'?8:0)),idx=0,busy=false,ws=[];
   var v=$('#view');
-  v.innerHTML='<div class="stage"><div class="row"><span class="unit">'+esc(ch)+'</span><button class="btn sec small" id="snd">🔊</button><span class="banner">Schreibe '+(u.up?(c==='U'?'groß':'klein'):'')+' 5 Mal</span></div><div class="cells" id="cells"></div><div class="row"><button class="btn sec small" id="clr">🗑 Nochmal</button><button class="btn" id="fin" style="padding:18px 46px;font-size:26px">✅ Fertig</button><button class="btn sec small" id="cnt">✔ zählt (Eltern)</button></div></div>';
+  var hdr=u.up?'<span class="pair"><span class="'+(c==='U'?'cur':'oth')+'">'+esc(u.up)+'</span><span class="'+(c==='L'?'cur':'oth')+'">'+esc(u.lo)+'</span></span>':'<span class="pair"><span class="cur">'+esc(u.lo)+'</span></span>';
+  var txt=u.up?(c==='U'?'Schreibe den großen Buchstaben':'Schreibe den kleinen Buchstaben'):'Schreibe diesen Laut';
+  v.innerHTML='<div class="stage"><div class="row">'+hdr+'<button class="btn sec small" id="snd">🔊</button><span class="banner">'+txt+' – 5 Mal</span></div><div class="cells" id="cells"></div><div class="row"><button class="btn sec small" id="clr">🗑 Nochmal</button><button class="btn" id="fin" style="padding:18px 46px;font-size:26px">✅ Fertig</button><button class="btn sec small" id="cnt">✔ zählt (Eltern)</button></div></div>';
   $('#snd').onclick=function(){playLaut(id)};
   var cells=$('#cells');
   if(ch.length>1)cells.className+=' wide';
@@ -700,7 +706,7 @@ function stepPage(id,c,my){return new Promise(function(resolve){
     var cell=document.createElement('div');cell.className='cell'+(i===0?' act':'');cell.innerHTML='<div class="wbox" style="position:absolute;left:0;top:0;right:0;bottom:0"></div><div class="ok">✅</div>';cells.appendChild(cell);
     ws.push(Writer(cell.firstChild,ch,{ghost:lv[i],auto:true,margin:4,active:function(){return idx===i&&!busy},onResult:function(ok,h){if(i===idx)res(ok,h)}}));
   })(i)}
-  setTimeout(async function(){if(my!==tok)return;await playLaut(id);await sleep(300);if(my===tok)sayWord(u.name,.85)},400);
+  setTimeout(async function(){if(my!==tok)return;await instr(txt);if(my!==tok)return;await sleep(200);await playLaut(id);await sleep(300);if(my===tok)sayWord(u.name,.85)},400);
   function cellEl(i){return cells.children[i]}
   function res(ok,h){
     if(my!==tok||busy)return;busy=true;var w=ws[idx],el=cellEl(idx);
