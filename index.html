@@ -79,6 +79,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 <style>
 .cards{display:flex;justify-content:center;flex-wrap:wrap}
 .card2{border:0;border-radius:28px;background:#fff;padding:28px 40px;margin:10px;font-size:54px;font-family:inherit;color:var(--ink);box-shadow:0 6px 0 rgba(0,0,0,.14);min-width:150px}
+.card2.pc{font-size:80px;padding:18px 30px;transition:transform .2s}
+.card2.pc.hl{transform:scale(1.12);box-shadow:0 0 0 5px var(--sun),0 6px 0 rgba(0,0,0,.14)}
 .card2.right{background:var(--ok)}
 .shake{animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
@@ -156,7 +158,7 @@ var U={};
 /* Anlautbilder wie in der Konfetti-Anlauttabelle der Schule; die Tiere bleiben für den Zoo */
 Object.keys(U).forEach(function(id){U[id].zoo={name:U[id].name,e:U[id].e}});
 'a,Affe,🐒|b,Baum,🌳|d,Dose,🥫|e,Ente,🦆|f,Feder,🪶|g,Gabel,🍴|h,Hut,👒|i,Igel,🦔|j,Jacke,🧥|k,König,🤴|l,Leiter,🪜|m,Maus,🐭|n,Nadel,🪡|p,Pinsel,🖌️|r,Radio,📻|s,Sonne,☀️|t,Tasse,☕|u,Uhr,⏰|w,Wolke,☁️|ä,Äpfel,🍏|ei,Eis,🍦|au,Auto,🚗|eu,Eule,🦉|st,Stern,⭐|sch,Schere,✂️'.split('|').forEach(function(r){var p=r.split(',');U[p[0]].name=p[1];U[p[0]].e=p[2]});
-var ORDER='a m l i o e s u n r t h d w f b k au ei g p z sch j ch v eu ie st sp pf ä ö ü c qu x y'.split(' ');
+var ORDER='a m l i o e s u n r t ei h d au w f sch b k g p z eu ch j st v ie sp pf ä ö ü c qu x y'.split(' ');
 function label(id){var u=U[id];return u.up?u.up+' '+u.lo:u.lo}
 var GOAL=25;
 var TREAS=['💎','👑','🪙','🗝️','🧭','🏆','🔮','🎈','🪀','🧸','🚀','🦄','🌈','⭐','🍭','🎁'];
@@ -539,7 +541,7 @@ VIEWS.home=function(){
   v.innerHTML='<div class="home"><button class="go" id="go">▶ Los geht\'s</button>'+
    '<div class="goal">Heute: '+Math.min(S.day.stars,GOAL)+' von '+GOAL+' ⭐'+(stk?' · 🔥 '+stk:'')+'<div class="gbar"><i style="width:'+pct+'%"></i></div></div>'+
    '<div class="row"><button class="bt c" id="zoo">🦒 Mein Zoo</button><button class="bt c" id="mapB" style="background:#8ecae6">🗺️ Abenteuer</button><button class="bt a" id="free">🔤 Frei üben</button></div>'+
-   '<div class="hint">Version 13 · Laute: '+esc(S.setNames[S.soundSet-1])+'</div>'+(S.seenHint?'':'<div class="notice">Für Eltern: Zahnrad gedrückt halten. Dort kannst du den Stand anpassen und den Spielstand sichern.</div>')+'</div>';
+   '<div class="hint">Version 14 · Laute: '+esc(S.setNames[S.soundSet-1])+'</div>'+(S.seenHint?'':'<div class="notice">Für Eltern: Zahnrad gedrückt halten. Dort kannst du den Stand anpassen und den Spielstand sichern.</div>')+'</div>';
   $('#go').onclick=function(){S.seenHint=true;save();go('session')};
   $('#zoo').onclick=function(){go('zoo')};$('#mapB').onclick=function(){go('map')};$('#free').onclick=function(){go('free')};
   var t=null,g=$('#gear');
@@ -579,7 +581,7 @@ VIEWS.session=async function(){
   var steps=[];
   S.fresh.filter(function(id){return P(id).st==='lernen'}).slice(0,1).forEach(function(id){steps.push({k:'intro',id:id})});
   var units=ORDER.filter(unlocked);
-  if(units.length>=2)steps.push({k:'hear'});
+  steps.push({k:'hear'});
   var pages=pickPages(3),words=pickWords(2);
   for(var i=0;i<3;i++){if(pages[i])steps.push({k:'page',p:pages[i]});if(words[i])steps.push({k:'word',w:words[i]})}
   if(!pages.length&&!words.length){shell('',null);$('#view').innerHTML='<div class="home"><div class="pic">😴</div><div class="banner">Für heute ist alles geübt. Super!</div><button class="btn" id="h">Zurück</button></div>';$('#h').onclick=function(){go('home')};return}
@@ -590,7 +592,7 @@ VIEWS.session=async function(){
     document.querySelectorAll('#dots i').forEach(function(d,k){d.className=k<s?'d':k===s?'c':''});
     var st=steps[s];
     if(st.k==='intro')await stepIntro(st.id,my);
-    else if(st.k==='hear')await stepHear(my);
+    else if(st.k==='hear')await stepListen(my);
     else if(st.k==='page')await stepPage(st.p.id,st.p.c,my);
     else await stepWord(st.w,my);
   }
@@ -623,21 +625,66 @@ async function stepIntro(id,my){
 
 /* Laut-Spiel */
 async function stepHear(my){
-  var units=ORDER.filter(unlocked),lern=units.filter(function(id){return P(id).st!=='sicher'});
-  var targets=shuffle(lern.length?lern:units).slice(0,4);while(targets.length<4)targets.push(units[Math.floor(Math.random()*units.length)]);
+  var units=ORDER.filter(unlocked),lern=units.filter(function(id){return P(id).st!=='sicher'}),cnt=arguments[1]||4,first0=arguments[2]!==false;
+  var targets=[];for(var q=0;q<cnt;q++)targets.push(Math.random()<.7&&units.length?shuffle(lern.length?lern:units)[0]:ORDER[Math.floor(Math.random()*ORDER.length)]);
   for(var r=0;r<targets.length;r++){
-    if(my!==tok)return;var t=targets[r],opts=shuffle([t].concat(shuffle(units.filter(function(x){return x!==t})).slice(0,2)));
+    if(my!==tok)return;var t=targets[r],opts=shuffle([t].concat(shuffle(ORDER.filter(function(x){return x!==t})).slice(0,2)));
     var v=$('#view');
     v.innerHTML='<div class="stage"><div class="banner">👂 Welchen Laut hörst du?</div><button class="speaker" id="sp">🔊</button><div class="cards">'+opts.map(function(o){return '<button class="card2" data-u="'+esc(o)+'">'+esc(label(o))+'</button>'}).join('')+'</div></div>';
     $('#sp').onclick=function(){playLaut(t)};
-    if(r===0)await instr('Welchen Laut hörst du?');if(my!==tok)return;
+    if(r===0&&first0)await instr('Welchen Laut hörst du?');if(my!==tok)return;
     playLaut(t);
     var first=true;
     await new Promise(function(res){v.querySelectorAll('.card2').forEach(function(b){b.onclick=function(){
-      if(b.getAttribute('data-u')===t){b.classList.add('right');SFX.pling();if(first){P(t).rec++;addStars(1,b)}save();setTimeout(res,700)}
+      if(b.getAttribute('data-u')===t){b.classList.add('right');SFX.pling();if(first){if(unlocked(t))P(t).rec++;addStars(1,b)}save();setTimeout(res,700)}
       else{first=false;SFX.bonk();b.classList.add('shake');setTimeout(function(){b.classList.remove('shake');playLaut(t)},450)}
     }})});
   }
+}
+
+/* Hörübungen: alle Laute, unabhängig vom Schreib-Fortschritt */
+function picWords(){return allWords().filter(function(x){var s=segment(x.w);return x.e&&s&&s.length})}
+function firstU(w){var s=segment(w);return s&&s[0].u}
+async function stepListen(my){
+  var kinds=shuffle(['laut','laut','anlaut','imwort','synth']),firstL=true;
+  for(var i=0;i<kinds.length;i++){if(my!==tok)return;var k=kinds[i];
+    if(k==='laut'){await stepHear(my,1,firstL);firstL=false}else if(k==='anlaut')await hearAnlaut(my);else if(k==='imwort')await hearInWord(my);else await hearSynth(my);}
+}
+function picCards(list){return '<div class="cards">'+list.map(function(o){return '<button class="card2 pc" data-w="'+esc(o.w)+'">'+esc(o.e)+'</button>'}).join('')+'</div>'}
+async function pickPic(v,t,my,onWrong){return new Promise(function(res){var first=true;v.querySelectorAll('.pc').forEach(function(b){b.onclick=async function(){
+  var w=b.getAttribute('data-w');
+  if(w===t.w){b.classList.add('right');SFX.pling();if(first)addStars(1,b);await sayWord(t.w,.8);setTimeout(function(){res(first)},400)}
+  else{first=false;SFX.bonk();b.classList.add('shake');setTimeout(function(){b.classList.remove('shake')},450);await sayWord(w,.85);if(onWrong){await sleep(300);onWrong()}}
+}})})}
+async function hearAnlaut(my){
+  var pw=picWords(),t=shuffle(pw)[0],fu=firstU(t.w);
+  var others=shuffle(pw.filter(function(x){return firstU(x.w)!==fu})).slice(0,2),opts=shuffle([t].concat(others)),v=$('#view');
+  v.innerHTML='<div class="stage"><div class="banner">👂 Welches Bild fängt mit diesem Laut an?</div><button class="speaker" id="sp">🔊</button>'+picCards(opts)+'</div>';
+  $('#sp').onclick=function(){playLaut(fu)};
+  var cs=v.querySelectorAll('.pc');for(var n=0;n<opts.length;n++){if(my!==tok)return;cs[n].classList.add('hl');await sayWord(opts[n].w,.85);cs[n].classList.remove('hl');await sleep(200)}
+  await instr('Welches Bild fängt mit diesem Laut an?');if(my!==tok)return;await playLaut(fu);
+  var ok=await pickPic(v,t,my,function(){playLaut(fu)});if(ok&&unlocked(fu)){P(fu).rec++;save()}
+}
+async function hearInWord(my){
+  var pw=picWords().filter(function(x){return segment(x.w).length<=6}),t=shuffle(pw)[0],sg=segment(t.w),inW=sg.filter(function(g){return !g.mute}).map(function(g){return g.u});
+  var yes=Math.random()<.55,target=yes?shuffle(inW)[0]:shuffle(ORDER.filter(function(id){return inW.indexOf(id)<0&&id.length===1&&'cqxy'.indexOf(id)<0}))[0],v=$('#view');
+  v.innerHTML='<div class="stage"><div class="banner">👂 Hörst du diesen Laut im Wort?</div><div class="pic" id="pw" style="cursor:pointer">'+esc(t.e)+'</div><div class="row"><button class="btn sec" id="sw">🔊 Wort</button><button class="btn sec" id="sl">🔊 Laut</button></div><div class="cards"><button class="card2" id="ja">👍 Ja</button><button class="card2" id="nein">👎 Nein</button></div><div class="bigword" id="sol" style="min-height:90px"></div></div>';
+  $('#sw').onclick=$('#pw').onclick=function(){sayWord(t.w,.8)};$('#sl').onclick=function(){playLaut(target)};
+  await instr('Hörst du diesen Laut im Wort?');if(my!==tok)return;await sayWord(t.w,.8);await sleep(400);if(my!==tok)return;await playLaut(target);
+  var first=true;
+  await new Promise(function(res){function ans(a,b){if(a===yes){b.classList.add('right');SFX.pling();if(first)addStars(1,b);
+      $('#sol').innerHTML=sg.map(function(g){return '<span class="lt'+(g.u===target?' on':'')+'">'+esc(g.t)+'</span>'}).join('');setTimeout(res,1600)}
+    else{first=false;SFX.bonk();b.classList.add('shake');setTimeout(async function(){b.classList.remove('shake');await sayWord(t.w,.75);await sleep(300);playLaut(target)},450)}}
+    $('#ja').onclick=function(){ans(true,this)};$('#nein').onclick=function(){ans(false,this)}});
+}
+async function hearSynth(my){
+  var pw=picWords().filter(function(x){var s=segment(x.w);return s.length>=2&&s.length<=4&&!s.some(function(g){return g.mute})});
+  var t=shuffle(pw)[0],sg=segment(t.w),others=shuffle(pw.filter(function(x){return x.w!==t.w&&firstU(x.w)!==firstU(t.w)})).slice(0,2),opts=shuffle([t].concat(others)),v=$('#view');
+  v.innerHTML='<div class="stage"><div class="banner">👂 Hör gut zu: Welches Wort ist das?</div><button class="speaker" id="sp">🔊</button>'+picCards(opts)+'</div>';
+  async function play(){for(var i=0;i<sg.length;i++){if(my!==tok)return;await playLaut(sg[i].u);await sleep(380)}}
+  $('#sp').onclick=play;
+  await instr('Hör gut zu. Welches Wort ist das?');if(my!==tok)return;await play();
+  await pickPic(v,t,my,play);
 }
 
 /* Schreibseite mit 5 Kästchen */
@@ -770,7 +817,7 @@ VIEWS.zoo=function(){
 
 /* ---------- Abenteuerkarte ---------- */
 var BIOME=[['#b7e4c7','🌳','🌼'],['#95d5b2','🌲','🍄'],['#ffe5b4','🏖️','🐚'],['#cdb4db','⛰️','🪨'],['#bde0fe','❄️','⛄'],['#ffd6a5','🏰','🌻']];
-function mapStations(){var st=S.map.st;ORDER.forEach(function(id){if(unlocked(id)&&st.indexOf(id)<0)st.push(id)});return st}
+function mapStations(){var st=S.map.st;ORDER.forEach(function(id){if(unlocked(id)&&st.indexOf(id)<0)st.push(id)});ORDER.forEach(function(id){if(st.indexOf(id)<0)st.push(id)});return st}
 VIEWS.map=async function(arg){
   var my=tok,st=mapStations(),N=st.length*3,v=shell('Abenteuer','home','<h1>🗺️ Abenteuer</h1><div class="score">'+(S.treasures.length?'🎁 '+S.treasures.length:'')+'</div>');
   if(S.map.pos>N-1)S.map.pos=N-1;
@@ -827,10 +874,10 @@ VIEWS.station=function(){shell('Station','map')};
 /* ---------- Frei üben ---------- */
 VIEWS.free=function(){
   var v=shell('Frei üben','home');
-  var ids=ORDER.filter(unlocked);
-  v.innerHTML='<div class="grid">'+ids.map(function(id){return '<button class="tile'+(P(id).st==='sicher'?' sicher':'')+'" data-u="'+esc(id)+'"><span class="l">'+esc(label(id))+'</span>'+esc(U[id].e)+'</button>'}).join('')+'</div>';
+  var ids=ORDER;
+  v.innerHTML='<div class="hint" style="text-align:center">Du kannst jeden Buchstaben üben. Grau = noch neu.</div><div class="grid">'+ids.map(function(id){return '<button class="tile'+(P(id).st==='sicher'?' sicher':'')+(P(id).st==='neu'?'" style="opacity:.55':'')+'" data-u="'+esc(id)+'"><span class="l">'+esc(label(id))+'</span>'+esc(U[id].e)+'</button>'}).join('')+'</div>';
   v.querySelectorAll('.tile').forEach(function(b){b.onclick=async function(){
-    var id=b.getAttribute('data-u'),my;go('freeP');my=tok;
+    var id=b.getAttribute('data-u'),my;if(P(id).st==='neu'){P(id).st='lernen';save()}go('freeP');my=tok;
     if(U[id].up){await stepPage(id,'U',my);if(my!==tok)return}
     await stepPage(id,'L',my);if(my!==tok)return;ORDER.forEach(checkMastery);save();
     await sessionEndShort(my);
