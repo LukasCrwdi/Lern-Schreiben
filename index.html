@@ -115,6 +115,13 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 .sil small{display:block;font-size:13px}
 .sil .pb{height:8px;border-radius:5px;background:#eee;overflow:hidden;margin-top:4px}
 .sil .pb i{display:block;height:100%;background:var(--pri)}
+.egg{font-size:44px}.wob{animation:wob 1s ease-in-out infinite}
+@keyframes wob{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+.stone{position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.stn{position:absolute;width:76px;height:76px;border-radius:50%;border:4px solid #fff;background:#fff3cd;box-shadow:0 4px 0 rgba(0,0,0,.18);font-family:inherit;padding:0}
+.stn span{font-size:30px;display:block;line-height:36px}.stn b{font-size:18px;color:var(--ink)}
+.stn.done{background:#d8f3dc}.stn i{position:absolute;right:-8px;top:-8px;font-style:normal;font-size:22px}
+#hero{position:absolute;font-size:56px;z-index:5;animation:bob2 .6s ease-in-out infinite}
 .grid{display:flex;flex-wrap:wrap;justify-content:center;padding:14px;overflow:auto}
 .tile{border:0;border-radius:22px;background:#fff;width:112px;margin:6px;padding:10px 4px;font-family:inherit;color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.12)}
 .tile .l{font-size:38px;display:block}
@@ -152,6 +159,7 @@ Object.keys(U).forEach(function(id){U[id].zoo={name:U[id].name,e:U[id].e}});
 var ORDER='a m l i o e s u n r t h d w f b k au ei g p z sch j ch v eu ie st sp pf ä ö ü c qu x y'.split(' ');
 function label(id){var u=U[id];return u.up?u.up+' '+u.lo:u.lo}
 var GOAL=25;
+var TREAS=['💎','👑','🪙','🗝️','🧭','🏆','🔮','🎈','🪀','🧸','🚀','🦄','🌈','⭐','🍭','🎁'];
 var ANIMALS=['🐒','🐻','🐘','🦊','🦒','🐰','🦔','🐱','🦁','🐭','🐧','🐯','🦓','🐋','🐸','🦆','🦉','🐢','🐶','🐑','🦜','🐝','🦋','🦙','🐨'];
 var RAW='Feder🪶;Gabel🍴;Radio📻;Jacke🧥;Tasse☕;Nadel🪡;Leiter🪜;Pinsel🖌️;König🤴;Schere✂️;Äpfel🍏;Affe🐒;Ampel🚦;Amsel🐦;Ameise🐜;Ananas🍍;Apfel🍎;Auto🚗;Ball⚽;Banane🍌;Baum🌳;Biene🐝;Bein🦵;Bio🥬;Brot🍞;Buch📖;Bus🚌;Dino🦖;Dose🥫;Ei🥚;Eis🍦;Elefant🐘;Ente🦆;Esel;Eule🦉;Fisch🐟;Frosch🐸;Fuchs🦊;Giraffe🦒;Gitarre🎸;Hai🦈;Hand✋;Hase🐰;Haus🏠;Hemd👕;Hose👖;Hund🐶;Hut🎩;Igel🦔;Insel🏝️;Kamel🐪;Katze🐱;Koala🐨;Kuh🐮;Kuchen🍰;Lama🦙;Lampe💡;Limo🥤;Lupe🔍;Maus🐭;Mais🌽;Mama👩;Maske🎭;Melone🍉;Mond🌙;Mund👄;Nase👃;Nudel🍝;Nuss🥜;Ohr👂;Oma👵;Opa👴;Orange🍊;Papa👨;Pilz🍄;Pinguin🐧;Papagei🦜;Rad🚲;Rakete🚀;Rose🌹;Robbe🦭;Salami;Sofa🛋️;Sonne☀️;Seil;Schaf🐑;Schuh👟;Stern⭐;Tee🍵;Tiger🐯;Tomate🍅;Tor🥅;Uhr⏰;Ufo🛸;Vogel🐦;Wal🐋;Wolke☁️;Wurm;Zebra🦓;Zug🚆';
 var BUILTIN=RAW.split(';').map(function(x){var m=/^([A-Za-zäöüÄÖÜß]+)(.*)$/.exec(x);return {w:m[1],e:m[2]||''}});
@@ -265,7 +273,7 @@ function layoutText(text){
 /* ---------- Zustand ---------- */
 var KEY='lesenschreiben-v2',OLD='lesenschreiben-v1',ST=['neu','lernen','kann','sicher'];
 function today(o){var d=new Date();if(o)d.setDate(d.getDate()+o);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
-function blank(){return {v:2,P:{},custom:[],finger:false,speak:true,stars:0,day:{d:'',stars:0,pages:{}},streak:{last:'',n:0},fresh:[],newZoo:[],words:{},seenHint:false,size:30,wsize:30,pen:3,soundSet:1,setNames:['Papa','Satz 2','Satz 3']}}
+function blank(){return {v:2,P:{},custom:[],finger:false,speak:true,stars:0,day:{d:'',stars:0,pages:{}},streak:{last:'',n:0},fresh:[],newZoo:[],words:{},seenHint:false,map:{pos:0,st:[],done:{}},treasures:[],eggSeen:{},size:30,wsize:30,pen:3,soundSet:1,setNames:['Papa','Satz 2','Satz 3']}}
 function num(v,max){return typeof v==='number'&&isFinite(v)&&v>=0?Math.min(max||99999,Math.floor(v)):0}
 function str(v,re){return typeof v==='string'&&re.test(v)?v:''}
 var WRE=/^[A-Za-zäöüÄÖÜß]{1,20}$/,DRE=/^\d{4}-\d{1,2}-\d{1,2}$/;
@@ -275,7 +283,10 @@ function sanitize(o){
     r.P[id]={st:ST.indexOf(p.st)>=0?p.st:'neu',U:num(p.U,999),L:num(p.L,999),rec:num(p.rec,999),days:Array.isArray(p.days)?p.days.filter(function(d){return DRE.test(d)}).slice(-10):[]}});
   if(Array.isArray(o.custom))r.custom=o.custom.filter(function(w){return typeof w==='string'&&WRE.test(w)}).slice(0,200);
   if(typeof o.finger==='boolean')r.finger=o.finger;if(typeof o.speak==='boolean')r.speak=o.speak;
-  r.stars=num(o.stars);r.seenHint=o.seenHint===true;if(typeof o.size==='number'&&o.size>=15&&o.size<=60)r.size=Math.round(o.size);if(typeof o.wsize==='number'&&o.wsize>=15&&o.wsize<=60)r.wsize=Math.round(o.wsize);if(typeof o.pen==='number'&&o.pen>=1&&o.pen<=6)r.pen=Math.round(o.pen);if([1,2,3].indexOf(o.soundSet)>=0)r.soundSet=o.soundSet;if(Array.isArray(o.setNames))o.setNames.slice(0,3).forEach(function(n,i){if(typeof n==='string'&&n.trim())r.setNames[i]=n.trim().slice(0,20)});
+  r.stars=num(o.stars);r.seenHint=o.seenHint===true;
+  if(o.map&&typeof o.map==='object'){r.map.pos=num(o.map.pos,9999);if(Array.isArray(o.map.st))r.map.st=o.map.st.filter(function(id,i,a){return !!U[id]&&a.indexOf(id)===i});if(o.map.done&&typeof o.map.done==='object')Object.keys(o.map.done).forEach(function(k){if(U[k])r.map.done[k]=1})}
+  if(Array.isArray(o.treasures))r.treasures=o.treasures.filter(function(t){return TREAS.indexOf(t)>=0}).slice(0,500);
+  if(o.eggSeen&&typeof o.eggSeen==='object')Object.keys(o.eggSeen).forEach(function(k){if(U[k])r.eggSeen[k]=num(o.eggSeen[k],4)});if(typeof o.size==='number'&&o.size>=15&&o.size<=60)r.size=Math.round(o.size);if(typeof o.wsize==='number'&&o.wsize>=15&&o.wsize<=60)r.wsize=Math.round(o.wsize);if(typeof o.pen==='number'&&o.pen>=1&&o.pen<=6)r.pen=Math.round(o.pen);if([1,2,3].indexOf(o.soundSet)>=0)r.soundSet=o.soundSet;if(Array.isArray(o.setNames))o.setNames.slice(0,3).forEach(function(n,i){if(typeof n==='string'&&n.trim())r.setNames[i]=n.trim().slice(0,20)});
   if(o.day&&typeof o.day==='object'){r.day.d=str(o.day.d,DRE);r.day.stars=num(o.day.stars,9999);if(o.day.pages&&typeof o.day.pages==='object')Object.keys(o.day.pages).forEach(function(k){if(/^[a-zäöü]{1,3}:[UL]$/.test(k))r.day.pages[k]=num(o.day.pages[k],99)})}
   if(o.streak&&typeof o.streak==='object'){r.streak.last=str(o.streak.last,DRE);r.streak.n=num(o.streak.n,9999)}
   ['fresh','newZoo'].forEach(function(k){if(Array.isArray(o[k]))r[k]=o[k].filter(function(id){return !!U[id]}).slice(0,40)});
@@ -302,6 +313,7 @@ function unlocked(id){return P(id).st!=='neu'}
 function target(id){return P(id).st==='kann'||P(id).was==='kann'?10:25}
 function progress(id){var p=P(id),u=U[id],t=target(id),a=Math.min(p.L,t)+(u.up?Math.min(p.U,t):0),tot=t*(u.up?2:1);
   return Math.min(1,(a/tot)*.8+Math.min(3,p.days.length)/3*.1+Math.min(3,p.rec)/3*.1)}
+function eggStage(id){var p=P(id);if(p.st==='sicher')return 4;if(p.st==='neu')return -1;return Math.min(3,p.days.length)}
 function checkMastery(id){
   var p=P(id),u=U[id],t=target(id);
   if(p.st==='sicher'||p.st==='neu')return false;
@@ -526,10 +538,10 @@ VIEWS.home=function(){
   var pct=Math.min(100,S.day.stars/GOAL*100),stk=S.streak.last===today()||S.streak.last===today(-1)?S.streak.n:0;
   v.innerHTML='<div class="home"><button class="go" id="go">▶ Los geht\'s</button>'+
    '<div class="goal">Heute: '+Math.min(S.day.stars,GOAL)+' von '+GOAL+' ⭐'+(stk?' · 🔥 '+stk:'')+'<div class="gbar"><i style="width:'+pct+'%"></i></div></div>'+
-   '<div class="row"><button class="bt c" id="zoo">🦒 Mein Zoo</button><button class="bt a" id="free">🔤 Frei üben</button></div>'+
-   '<div class="hint">Version 12 · Laute: '+esc(S.setNames[S.soundSet-1])+'</div>'+(S.seenHint?'':'<div class="notice">Für Eltern: Zahnrad gedrückt halten. Dort kannst du den Stand anpassen und den Spielstand sichern.</div>')+'</div>';
+   '<div class="row"><button class="bt c" id="zoo">🦒 Mein Zoo</button><button class="bt c" id="mapB" style="background:#8ecae6">🗺️ Abenteuer</button><button class="bt a" id="free">🔤 Frei üben</button></div>'+
+   '<div class="hint">Version 13 · Laute: '+esc(S.setNames[S.soundSet-1])+'</div>'+(S.seenHint?'':'<div class="notice">Für Eltern: Zahnrad gedrückt halten. Dort kannst du den Stand anpassen und den Spielstand sichern.</div>')+'</div>';
   $('#go').onclick=function(){S.seenHint=true;save();go('session')};
-  $('#zoo').onclick=function(){go('zoo')};$('#free').onclick=function(){go('free')};
+  $('#zoo').onclick=function(){go('zoo')};$('#mapB').onclick=function(){go('map')};$('#free').onclick=function(){go('free')};
   var t=null,g=$('#gear');
   g.addEventListener('pointerdown',function(){t=setTimeout(parentArea,1000)});
   ['pointerup','pointerleave','pointercancel'].forEach(function(n){g.addEventListener(n,function(){clearTimeout(t)})});
@@ -591,11 +603,11 @@ async function sessionEnd(my){
   var nz=S.newZoo.slice();S.newZoo=[];save();
   for(var i=0;i<nz.length;i++){if(my!==tok)return;var u=U[nz[i]];SFX.fanfare();confetti(2500);
     await overlay('<div>Neu in deinem Zoo!</div><div style="font-size:100px">'+esc(u.zoo.e)+'</div><div>'+esc(label(u.id))+' wie '+esc(u.zoo.name)+'</div>'+walker(u.zoo.e));}
-  var before=S.fresh.length;unlockCheck();
-  if(my!==tok)return;
+  await eggNews(my);if(my!==tok)return;
+  unlockCheck();
   SFX.page();confetti(1500);
-  await overlay('<div style="font-size:80px">🎉</div><div>Super gemacht!</div><div style="font-size:24px">Heute: '+Math.min(S.day.stars,GOAL)+' von '+GOAL+' ⭐</div>'+walker(ANIMALS[Math.floor(Math.random()*ANIMALS.length)]));
-  if(my===tok)go('home');
+  await overlay('<div style="font-size:80px">🎉</div><div>Super gemacht!</div><div style="font-size:24px">Heute: '+Math.min(S.day.stars,GOAL)+' von '+GOAL+' ⭐</div><div style="font-size:24px">🗺️ Du gehst einen Schritt weiter!</div>',3500);
+  if(my===tok)go('map',{advance:true});
 }
 
 /* Neuer Buchstabe */
@@ -729,22 +741,88 @@ async function stepWord(t,my){
 }
 
 /* ---------- Zoo ---------- */
+async function eggNews(my){
+  var txt=['','wackelt!','knackt! Gleich schlüpft etwas …','ist geschlüpft! Ein Baby'];
+  var ids=ORDER.filter(function(id){var s=eggStage(id);return s>0&&s<4&&s>(S.eggSeen[id]||0)});
+  for(var i=0;i<ids.length;i++){if(my!==tok)return;var id=ids[i],s=eggStage(id),z=U[id].zoo;S.eggSeen[id]=s;save();
+    SFX.unlock();if(s===3)confetti(1200);
+    var pic=s===1?'<span class="wob" style="display:inline-block">🥚</span>':s===2?'🐣':'<span style="display:inline-block;transform:scale(.7)">'+esc(z.e)+'</span>';
+    await overlay('<div style="font-size:110px">'+pic+'</div><div>Dein Ei für '+esc(label(id))+' '+txt[s]+(s===3?'-'+esc(z.name)+'!':'')+'</div>',4000);}
+}
 VIEWS.zoo=function(){
   var v=shell('Mein Zoo','home');
-  var have=ORDER.filter(function(id){return P(id).st==='sicher'}),rest=ORDER.filter(function(id){return P(id).st!=='sicher'});
-  v.innerHTML='<div class="zoo" id="zoo">'+(have.length?'':'<div class="empty">Noch leer. Übe Buchstaben, dann ziehen hier Tiere ein!</div>')+'</div><div class="shelf">'+rest.map(function(id){var u=U[id],p=P(id),un=p.st!=='neu';
-    return '<div class="sil" data-u="'+esc(id)+'"><div class="e'+(un?'':' q')+'">'+(un?esc(u.zoo.e):'❓')+'</div><small>'+(un?esc(label(id)):'?')+'</small>'+(un?'<div class="pb"><i style="width:'+Math.round(progress(id)*100)+'%"></i></div>':'')+'</div>'}).join('')+'</div>';
+  var have=ORDER.filter(function(id){return eggStage(id)>=3}),rest=ORDER.filter(function(id){return eggStage(id)<3});
+  v.innerHTML='<div class="zoo" id="zoo">'+(have.length?'':'<div class="empty">Noch keine Tiere. Übe jeden Tag, dann schlüpfen sie aus den Eiern!</div>')+'</div>'+
+   '<div class="hint" style="text-align:center;margin-top:6px">🥚 = Ei · wackelt nach 1 Übungstag · 🐣 nach 2 Tagen · Baby nach 3 Tagen · groß, wenn der Buchstabe sicher ist</div><div class="shelf">'+rest.map(function(id){var u=U[id],s=eggStage(id);
+    var ic=s<0?'<div class="e q">❓</div>':s===0?'<div class="egg">🥚</div>':s===1?'<div class="egg wob">🥚</div>':'<div class="egg">🐣</div>';
+    return '<div class="sil" data-u="'+esc(id)+'">'+ic+'<small>'+(s<0?'?':esc(label(id)))+'</small>'+(s>=0?'<div class="pb"><i style="width:'+Math.round(progress(id)*100)+'%"></i></div>':'')+'</div>'}).join('')+'</div>';
   var z=$('#zoo'),zr=z.getBoundingClientRect();
-  have.forEach(function(id,i){
-    var u=U[id],z=u.zoo,a=document.createElement('div');a.className='an';a.innerHTML='<span>'+esc(z.e)+'</span>';
+  have.forEach(function(id){
+    var u=U[id],zz=u.zoo,baby=eggStage(id)===3,a=document.createElement('div');a.className='an';a.innerHTML='<span'+(baby?' style="font-size:38px"':'')+'>'+esc(zz.e)+'</span>'+(baby?'<small style="display:block;font-size:12px;text-align:center">Baby</small>':'');
     var top=38+Math.random()*44,left=Math.random()*60;
     a.style.top=top+'%';a.style.left=left+'%';a.style.setProperty('--dx',Math.round((Math.random()*.3+.1)*zr.width*(Math.random()<.5?-1:1))+'px');
     a.style.animationDuration=(6+Math.random()*8)+'s';a.style.animationDelay=(-Math.random()*6)+'s';a.style.zIndex=Math.round(top);
-    a.onclick=async function(){SFX.star();a.firstChild.style.transform='scale(1.4)';await playLaut(id);await sleep(150);await sayWord(z.name,.9);a.firstChild.style.transform=''};
+    a.onclick=async function(){SFX.star();a.firstChild.style.transform='scale(1.4)';await playLaut(id);await sleep(150);await sayWord(zz.name,.9);a.firstChild.style.transform=''};
     z.appendChild(a);
   });
   v.querySelectorAll('.sil').forEach(function(s){s.onclick=function(){var id=s.getAttribute('data-u');if(unlocked(id))playLaut(id)}});
 };
+
+/* ---------- Abenteuerkarte ---------- */
+var BIOME=[['#b7e4c7','🌳','🌼'],['#95d5b2','🌲','🍄'],['#ffe5b4','🏖️','🐚'],['#cdb4db','⛰️','🪨'],['#bde0fe','❄️','⛄'],['#ffd6a5','🏰','🌻']];
+function mapStations(){var st=S.map.st;ORDER.forEach(function(id){if(unlocked(id)&&st.indexOf(id)<0)st.push(id)});return st}
+VIEWS.map=async function(arg){
+  var my=tok,st=mapStations(),N=st.length*3,v=shell('Abenteuer','home','<h1>🗺️ Abenteuer</h1><div class="score">'+(S.treasures.length?'🎁 '+S.treasures.length:'')+'</div>');
+  if(S.map.pos>N-1)S.map.pos=N-1;
+  var stepH=86,H=N*stepH+160,W=Math.min(innerWidth-28,700);
+  function pos(i){var y=H-80-i*stepH,x=W/2+W*.3*Math.sin(i*.7);return [x,y]}
+  var bg='',pts=[],nodes='';
+  for(var s=0;s<st.length;s++){var b=BIOME[Math.floor(s/4)%BIOME.length],y0=H-80-(s*3+3)*stepH+stepH/2,y1=H-80-(s*3)*stepH+stepH/2+(s===0?80:0);
+    bg+='<div style="position:absolute;left:0;right:0;top:'+y0+'px;height:'+(y1-y0)+'px;background:'+b[0]+'"></div><div style="position:absolute;left:'+(s%2?'8%':'78%')+';top:'+(y0+20)+'px;font-size:40px;opacity:.8">'+b[1]+'</div><div style="position:absolute;left:'+(s%2?'80%':'6%')+';top:'+(y0+stepH*1.6)+'px;font-size:30px;opacity:.7">'+b[2]+'</div>'}
+  for(var i=0;i<N;i++){var p=pos(i);pts.push(p[0]+','+p[1]);var isSt=i%3===2,id=st[Math.floor(i/3)];
+    if(isSt){var done=!!S.map.done[id];nodes+='<button class="stn'+(done?' done':'')+'" data-i="'+i+'" style="left:'+(p[0]-38)+'px;top:'+(p[1]-38)+'px"><span>'+esc(U[id].e)+'</span><b>'+esc(U[id].up||U[id].lo)+'</b>'+(done?'<i>✅</i>':'')+'</button>'}
+    else nodes+='<div class="stone" style="left:'+(p[0]-12)+'px;top:'+(p[1]-12)+'px"></div>'}
+  var sp=pos(0);nodes+='<div class="stone" style="left:'+(sp[0]-30)+'px;top:'+(sp[1]+30)+'px;width:60px;height:30px;border-radius:14px;font-size:14px;line-height:30px;text-align:center">Start</div>';
+  var ap=pos(S.map.pos);
+  v.innerHTML='<div id="mapsc" style="flex:1;overflow:auto;-webkit-overflow-scrolling:touch"><div id="mapin" style="position:relative;height:'+H+'px;width:'+W+'px;margin:0 auto;border-radius:26px;overflow:hidden;background:#e9f5db">'+bg+
+    '<svg width="'+W+'" height="'+H+'" style="position:absolute;left:0;top:0"><polyline points="'+pts.join(' ')+'" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-dasharray="2 22" stroke-linejoin="round" opacity=".9"/></svg>'+nodes+
+    '<div id="hero" style="left:'+(ap[0]-30)+'px;top:'+(ap[1]-70)+'px">🧒</div></div></div><div class="row"><button class="btn" id="goS">▶ Weiter üben</button></div>';
+  var sc=$('#mapsc');function scrollTo(i){var p=pos(i);sc.scrollTop=Math.max(0,p[1]-sc.clientHeight*.6)}scrollTo(S.map.pos);
+  $('#goS').onclick=function(){go('session')};
+  v.querySelectorAll('.stn').forEach(function(b){b.onclick=function(){var i=+b.getAttribute('data-i');if(i<=S.map.pos)openStation(st[Math.floor(i/3)],my);else{SFX.bonk();plus(b,'🔒 Noch nicht')}}});
+  if(arg&&arg.advance&&S.map.pos<N-1){
+    await sleep(700);if(my!==tok)return;S.map.pos++;save();var np=pos(S.map.pos),hero=$('#hero');
+    hero.style.transition='left .9s ease,top .9s ease';hero.style.left=(np[0]-30)+'px';hero.style.top=(np[1]-70)+'px';SFX.star();
+    sc.scrollTo?sc.scrollTo({top:Math.max(0,np[1]-sc.clientHeight*.6),behavior:'smooth'}):scrollTo(S.map.pos);
+    await sleep(1100);if(my!==tok)return;
+    if(S.map.pos%3===2){var id=st[Math.floor(S.map.pos/3)];if(!S.map.done[id]){SFX.unlock();await overlay('<div style="font-size:90px">'+esc(U[id].e)+'</div><div>Station '+esc(label(id))+'!</div><div style="font-size:24px">Ein Buchstaben-Abenteuer wartet.</div>');if(my===tok)openStation(id,my)}}
+  }else if(arg&&arg.advance){await overlay('<div style="font-size:80px">🌫️</div><div>Hier geht es weiter, sobald du einen neuen Buchstaben lernst!</div>',4000)}
+};
+function wordsWith(id){var c=allWords().filter(function(x){var u=wordUnits(x.w);return u&&u.indexOf(id)>=0});var a=c.filter(function(x){return wordAvail(x.w)});return shuffle(a.length>=3?a:c)}
+async function openStation(id,my0){
+  go('station');var my=tok,v=$('#view'),u=U[id],ws=wordsWith(id).slice(0,3),found=0;
+  if(!ws.length){S.map.done[id]=1;save();go('map');return}
+  v.innerHTML='<div class="stage newu"><div>Station '+esc(label(id))+'</div><div class="pic">'+esc(u.e)+'</div><div style="font-size:26px">Finde in jedem Wort alle <b style="font-size:40px">'+esc(u.up||u.lo)+' '+esc(u.lo)+'</b>!</div><div class="row"><button class="btn sec" id="snd">🔊 Laut</button><button class="btn" id="ok">Los!</button></div></div>';
+  $('#snd').onclick=function(){playLaut(id)};playLaut(id);
+  await new Promise(function(r){$('#ok').onclick=r});
+  for(var k=0;k<ws.length;k++){
+    if(my!==tok)return;var t=ws[k],sg=segment(t.w),need=sg.filter(function(g){return g.u===id}).length,got=0;
+    v.innerHTML='<div class="stage"><div class="banner">🔍 Tippe auf jedes '+esc(u.up||u.lo)+' / '+esc(u.lo)+' ('+(k+1)+' von '+ws.length+')</div><div class="pic" style="font-size:80px">'+esc(t.e)+'</div><div class="bigword" id="fw">'+sg.map(function(g,i){return '<span class="lt fnd" data-i="'+i+'">'+esc(g.t)+'</span>'}).join('')+'</div><div class="row"><button class="btn sec small" id="lt">🔊 '+esc(u.up||u.lo)+'</button></div></div>';
+    $('#lt').onclick=function(){playLaut(id)};
+    await new Promise(function(res){v.querySelectorAll('.fnd').forEach(function(sp){sp.onclick=function(){
+      if(sp.classList.contains('on'))return;var g=sg[+sp.getAttribute('data-i')];
+      if(g.u===id){sp.classList.add('on');SFX.pling();got++;if(got>=need){addStars(1,sp);setTimeout(res,500)}}
+      else{SFX.bonk();sp.classList.add('shake');setTimeout(function(){sp.classList.remove('shake')},400)}
+    }})});
+    if(my!==tok)return;await sayWord(t.w,.8);await sleep(500);
+  }
+  if(my!==tok)return;
+  var tr=TREAS[Math.floor(Math.random()*TREAS.length)];S.treasures.push(tr);S.map.done[id]=1;save();addStars(5);
+  SFX.fanfare();confetti(2500);
+  await overlay('<div style="font-size:90px" class="chest">🧰</div><div>Schatztruhe!</div><div style="font-size:100px;animation:pop .6s">'+esc(tr)+'</div><div style="font-size:22px">Deine Schätze: '+S.treasures.map(esc).join(' ')+'</div>');
+  if(my===tok)go('map');
+}
+VIEWS.station=function(){shell('Station','map')};
 
 /* ---------- Frei üben ---------- */
 VIEWS.free=function(){
@@ -759,7 +837,7 @@ VIEWS.free=function(){
   }});
 };
 VIEWS.freeP=function(){shell('Frei üben','free')};
-async function sessionEndShort(my){var nz=S.newZoo.slice();S.newZoo=[];save();for(var i=0;i<nz.length;i++){var u=U[nz[i]];SFX.fanfare();confetti(2000);await overlay('<div>Neu in deinem Zoo!</div><div style="font-size:100px">'+esc(u.zoo.e)+'</div>'+walker(u.zoo.e))}if(my===tok)go('free')}
+async function sessionEndShort(my){await eggNews(my);var nz=S.newZoo.slice();S.newZoo=[];save();for(var i=0;i<nz.length;i++){var u=U[nz[i]];SFX.fanfare();confetti(2000);await overlay('<div>Neu in deinem Zoo!</div><div style="font-size:100px">'+esc(u.zoo.e)+'</div>'+walker(u.zoo.e))}if(my===tok)go('free')}
 
 /* ---------- Elternbereich ---------- */
 function parentArea(){
