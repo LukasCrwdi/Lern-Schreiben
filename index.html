@@ -618,7 +618,7 @@ VIEWS.home=function(){
   v.innerHTML='<div class="home"><button class="go" id="go">▶ Los geht\'s</button>'+
    '<div class="goal">Heute: '+Math.min(S.day.stars,GOAL)+' von '+GOAL+' ⭐'+(stk?' · 🔥 '+stk:'')+'<div class="gbar"><i style="width:'+pct+'%"></i></div></div>'+
    '<div class="row"><button class="bt c" id="zoo">🦒 Mein Zoo</button><button class="bt c" id="mapB">🗺️ Abenteuer</button><button class="bt a" id="free">🔤 Frei üben</button></div>'+
-   '<div class="hint">Version 26 · Laute: '+esc(S.setNames[S.soundSet-1])+'</div>'+(S.seenHint?'':'<div class="notice">Für Eltern: Zahnrad gedrückt halten. Dort kannst du den Stand anpassen und den Spielstand sichern.</div>')+'</div>';
+   '<div class="hint">Version 27 · Laute: '+esc(S.setNames[S.soundSet-1])+'</div>'+(S.seenHint?'':'<div class="notice">Für Eltern: Zahnrad gedrückt halten. Dort kannst du den Stand anpassen und den Spielstand sichern.</div>')+'</div>';
   $('#go').onclick=function(){S.seenHint=true;save();go('session')};
   $('#zoo').onclick=function(){go('zoo')};$('#mapB').onclick=function(){go('map')};$('#free').onclick=function(){go('free')};
   var t=null,g=$('#gear');
@@ -951,7 +951,7 @@ async function stepWord(t,my){
   var chars=t.w.split(''),ghost=(S.words[t.w]||0)<3?'full':'faint',widths=chars.map(function(c){return layoutText(c).width});
   v.innerHTML='<div class="stage"><div class="row"><span class="pic" style="font-size:54px">'+picHTML(t,70)+'</span><span class="banner">✏️ Schreibe das Wort</span><button class="btn sec small" id="sp2">🔊 Wort</button></div>'+
     '<div class="wcells" id="wc">'+chars.map(function(c,i){return '<div class="wcol" style="flex:'+(widths[i]+.35).toFixed(2)+' 1 0"><button class="lbtn'+(cu[i]&&cu[i].mute?' mute':'')+'" data-i="'+i+'">'+esc(c)+'</button><div class="cell'+(i===0?' act':'')+'"><div class="wbox" style="position:absolute;left:0;top:0;right:0;bottom:0"></div><div class="ok">✅</div></div></div>'}).join('')+'</div>'+
-    '<div class="hint" style="text-align:center">Tippe auf einen Buchstaben oben, um seinen Laut zu hören.</div>'+
+    '<div class="hint" style="text-align:center">Schreibe alle Buchstaben, dann tippe auf Fertig. Tippe auf einen Buchstaben oben, um seinen Laut zu hören.</div>'+
     '<div class="row"><button class="btn sec small" id="clr">🗑 Nochmal</button><button class="btn" id="fin" style="padding:18px 46px;font-size:26px">✅ Fertig</button></div></div>';
   $('#sp2').onclick=function(){sayWord(t.w,.8)};
   v.querySelectorAll('.lbtn').forEach(function(b){b.onclick=function(){var c=cu[+b.getAttribute('data-i')];if(c&&!c.mute)playLaut(c.u)}});
@@ -959,21 +959,25 @@ async function stepWord(t,my){
   var wRef=Math.min(innerHeight*.6,620),wsz0=(S.wsize||30)/100;wc.style.flex='none';wc.style.minHeight='0';wc.style.maxHeight='none';wc.style.height=Math.round(Math.max(170,wRef*wsz0*1.15*2.7+52))+'px';
   function wordScale(){var r=wc.getBoundingClientRect(),tot=0;widths.forEach(function(x){tot+=x+.35});var sz=(S.wsize||30)/100;return Math.max(20,Math.min(wRef*sz*1.15,r.width*.92/tot))}
   await new Promise(function(res){
-    var idx=0,busy=false,tries=0,ws=[],allOk=true;
-    chars.forEach(function(c,i){ws.push(Writer(cols[i].firstChild,c,{ghost:ghost,auto:true,margin:3,scale:wordScale,active:function(){return idx===i&&!busy},onResult:function(ok,hn){if(i===idx)resl(ok,hn)}}))});
-    function resl(ok,hn){
-      if(my!==tok||busy)return;busy=true;var w=ws[idx],el=cols[idx];tries++;
-      if(ok||tries>=3){
-        if(!ok)allOk=false;SFX.pling();w.color(ok?'#2e5a43':'#ff8249');el.classList.remove('act');el.classList.add('done');addStars(1,el);idx++;tries=0;
-        setTimeout(function(){if(my!==tok)return;
-          if(idx>=chars.length){SFX.page();confetti(1200);addStars(allOk?2:1,$('#fin'));setTimeout(res,1300);return}
-          cols[idx].classList.add('act');busy=false;sayNext()},350);
-      }else{SFX.bonk();w.flash(hn+(tries<2?'':' (letzter Versuch)'),2600);setTimeout(function(){if(my!==tok)return;w.clear();busy=false},2400)}
-    }
-    function sayNext(){var lc=cu[idx];if(lc&&!lc.mute)setTimeout(function(){if(my===tok)playLaut(lc.u)},250)}
-    var s1=scr();(async function(){await sleep(300);if(my!==tok||s1!==SCR)return;await instr('Schreibe das Wort.');if(my!==tok||s1!==SCR)return;await sayWord(t.w,.8);await sleep(250);if(my===tok&&s1===SCR&&idx===0){var lc=cu[0];if(lc&&!lc.mute)await playLaut(lc.u)}})();
-    $('#clr').onclick=function(){if(idx<chars.length){ws[idx].clear();busy=false}};
-    $('#fin').onclick=function(){if(idx<chars.length&&!busy)ws[idx].submit()};
+    var ws=[],done=chars.map(function(){return false}),tries=chars.map(function(){return 0}),busy=false,allOk=true,finished=false;
+    cols.forEach(function(c){c.classList.add('act')});
+    chars.forEach(function(c,i){ws.push(Writer(cols[i].firstChild,c,{ghost:ghost,auto:false,margin:3,scale:wordScale,active:function(){return !done[i]&&!busy}}));
+      cols[i].addEventListener('pointerdown',function(){if(done[i]||busy||ws[i].hasInk())return;var lc=cu[i];if(lc&&!lc.mute)playLaut(lc.u)},true)});
+    var s1=scr();(async function(){await sleep(300);if(my!==tok||s1!==SCR)return;await instr('Schreibe das Wort.');if(my!==tok||s1!==SCR)return;await sayWord(t.w,.8);await sleep(250);if(my===tok&&s1===SCR&&!ws[0].hasInk()){var lc=cu[0];if(lc&&!lc.mute)await playLaut(lc.u)}})();
+    $('#clr').onclick=function(){if(busy)return;chars.forEach(function(c,i){if(!done[i])ws[i].clear()})};
+    $('#fin').onclick=function(){
+      if(busy||finished)return;
+      var open=chars.map(function(c,i){return i}).filter(function(i){return !done[i]});
+      var empty=open.filter(function(i){return !ws[i].hasInk()});
+      if(empty.length){empty.forEach(function(i){ws[i].flash('Hier fehlt noch ein Buchstabe',2200)});SFX.bonk();return}
+      busy=true;var bad=[];
+      open.forEach(function(i){var r=ws[i].check();tries[i]++;
+        if(r.ok||tries[i]>=3){done[i]=true;if(!r.ok)allOk=false;ws[i].color(r.ok?'#2e5a43':'#ff8249');cols[i].classList.remove('act');cols[i].classList.add('done')}
+        else{bad.push(i);ws[i].flash((r.hint||'Schau dir die Form nochmal an.')+(tries[i]<2?'':' (letzter Versuch)'),2600)}});
+      if(!bad.length){finished=true;SFX.page();confetti(1200);addStars(chars.length+(allOk?2:1),$('#fin'));setTimeout(res,1300);return}
+      SFX.bonk();if(bad.length<open.length)addStars(open.length-bad.length);
+      setTimeout(function(){if(my!==tok)return;bad.forEach(function(i){ws[i].clear()});busy=false;var lc=cu[bad[0]];if(lc&&!lc.mute)playLaut(lc.u)},2400);
+    };
   });
   if(my!==tok)return;
   /* lautieren */
