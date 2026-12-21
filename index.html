@@ -353,10 +353,11 @@ function load(){
 }
 function P(id,s){s=s||S;if(!s.P[id])s.P[id]={st:'neu',U:0,L:0,rec:0,rk:0,ck:'',cd:'',hg:false,days:[]};return s.P[id]}
 var S=load();
-if(!S.intro){S.intro={};ORDER.forEach(function(id){if(P(id).st!=='neu'&&S.fresh.indexOf(id)<0)S.intro[id]=1})}
+function fixIntro(){if(!S.intro||typeof S.intro!=='object'){S.intro={};ORDER.forEach(function(id){if(P(id).st!=='neu'&&S.fresh.indexOf(id)<0)S.intro[id]=1})}}
+fixIntro();
 var SESS={};
-function needIntro(id){return unlocked(id)&&!S.intro[id]}
-function usable(id){return unlocked(id)&&(!!S.intro[id]||!!SESS[id])}
+function needIntro(id){fixIntro();return unlocked(id)&&!S.intro[id]}
+function usable(id){fixIntro();return unlocked(id)&&(!!S.intro[id]||!!SESS[id])}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function ensureDay(){var t=today();if(S.day.d!==t)S.day={d:t,stars:0,pages:{},cnt:{},msg:{}};if(!S.day.cnt)S.day.cnt={};if(!S.day.msg)S.day.msg={}}
 var DAYMAX=10,DAYMIN=5,RKGOAL=6,RKDAY=2;
@@ -618,7 +619,7 @@ VIEWS.home=function(){
   v.innerHTML='<div class="home"><button class="go" id="go">▶ Los geht\'s</button>'+
    '<div class="goal">Heute: '+Math.min(S.day.stars,GOAL)+' von '+GOAL+' ⭐'+(stk?' · 🔥 '+stk:'')+'<div class="gbar"><i style="width:'+pct+'%"></i></div></div>'+
    '<div class="row"><button class="bt c" id="zoo">🦒 Mein Zoo</button><button class="bt c" id="mapB">🗺️ Abenteuer</button><button class="bt a" id="free">🔤 Frei üben</button></div>'+
-   '<div class="hint">Version 28 · Laute: '+esc(S.setNames[S.soundSet-1])+'</div>'+(S.seenHint?'':'<div class="notice">Für Eltern: Zahnrad gedrückt halten. Dort kannst du den Stand anpassen und den Spielstand sichern.</div>')+'</div>';
+   '<div class="hint">Version 29 · Laute: '+esc(S.setNames[S.soundSet-1])+'</div>'+(S.seenHint?'':'<div class="notice">Für Eltern: Zahnrad gedrückt halten. Dort kannst du den Stand anpassen und den Spielstand sichern.</div>')+'</div>';
   $('#go').onclick=function(){S.seenHint=true;save();go('session')};
   $('#zoo').onclick=function(){go('zoo')};$('#mapB').onclick=function(){go('map')};$('#free').onclick=function(){go('free')};
   var t=null,g=$('#gear');
@@ -729,7 +730,7 @@ async function stepIntro(id,my){
   await sleep(400);if(my!==tok)return;await instr('Neu für dich!');if(my!==tok)return;await sayIntro(id);if(my!==tok)return;await sleep(250);await playLaut(id);
   if(hardURL(id)){await sleep(400);if(my!==tok)return;await playHard(id)}
   await new Promise(function(r){$('#ok').onclick=r});
-  S.intro[id]=1;S.fresh=S.fresh.filter(function(x){return x!==id});save();
+  fixIntro();S.intro[id]=1;S.fresh=S.fresh.filter(function(x){return x!==id});save();
 }
 
 /* Laut-Spiel */
@@ -1099,7 +1100,7 @@ VIEWS.free=function(){
   v.innerHTML='<div class="hint" style="text-align:center;max-width:760px;margin:0 auto">Hier kannst du jeden Buchstaben üben. Neue Buchstaben kommen nacheinander dazu, je mehr Buchstaben du sicher kannst. Jeden Buchstaben kannst du an einem Tag zehn Mal groß und zehn Mal klein üben. Danach musst du bis morgen warten, damit dein Tier näher an den Zoo kommt. Grau = noch neu. ⓘ = mehr zum Buchstaben. '+pageSpk('free')+'</div><div class="grid">'+ids.map(function(id){return '<button class="tile'+(P(id).st==='sicher'?' sicher':'')+(P(id).st==='neu'?'" style="opacity:.55':'')+'" data-u="'+esc(id)+'"><span class="ti" data-i="'+esc(id)+'">ⓘ</span><span class="l">'+esc(label(id))+'</span>'+esc(U[id].e)+'</button>'}).join('')+'</div>';
   bindPg(v);v.querySelectorAll('.tile .ti').forEach(function(t){t.onclick=function(e){e.stopPropagation();infoModal(t.getAttribute('data-i'))}});
   v.querySelectorAll('.tile').forEach(function(b){b.onclick=async function(){
-    var id=b.getAttribute('data-u'),my;if(P(id).st==='neu'){P(id).st='lernen';save()}go('freeP');my=tok;if(!S.intro[id]){await stepIntro(id,my);if(my!==tok)return}
+    var id=b.getAttribute('data-u'),my;if(P(id).st==='neu'){P(id).st='lernen';save()}go('freeP');my=tok;fixIntro();if(!S.intro[id]){await stepIntro(id,my);if(my!==tok)return}
     if(U[id].up){await stepPage(id,'U',my,true);if(my!==tok)return}
     await stepPage(id,'L',my,true);if(my!==tok)return;ORDER.forEach(checkMastery);save();
     await sessionEndShort(my);
@@ -1216,7 +1217,7 @@ function parentArea(){
     try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500);pm('Datei erstellt. Falls nichts passiert: unten den Text kopieren.')}catch(e){}
     var tx=$('#tx',m);tx.style.display='block';tx.value=json;
   };
-  async function importJSON(txt){try{var o=JSON.parse(txt);if(!o||o.app!=='lesenschreiben')throw 0;S=sanitize(o.S);save();if(o.laute&&typeof o.laute==='object')for(var k in o.laute){var mm=/^set([23]):(.+)$/.exec(k),v=o.laute[k],mw=/^word:(.+)$/.exec(k);if(mw&&WRE.test(mw[1])&&typeof v==='string'&&v.length<6000000&&/^[A-Za-z0-9+\/=]+$/.test(v)){var bw=new Blob([b64ab(v)],{type:'audio/wav'});setWord(mw[1],bw);await idbPut(k,bw);continue}if(!mm||!U[mm[2]]||typeof v!=='string'||v.length>3000000||!/^[A-Za-z0-9+\/=]+$/.test(v))continue;var bl=new Blob([b64ab(v)],{type:'audio/wav'});setCust(+mm[1],mm[2],bl);await idbPut(k,bl)}pm('Spielstand geladen.');setTimeout(function(){m.remove();go('home')},600)}catch(e){pm('Das ist keine gültige Sicherung.')}}
+  async function importJSON(txt){try{var o=JSON.parse(txt);if(!o||o.app!=='lesenschreiben')throw 0;S=sanitize(o.S);fixIntro();save();if(o.laute&&typeof o.laute==='object')for(var k in o.laute){var mm=/^set([23]):(.+)$/.exec(k),v=o.laute[k],mw=/^word:(.+)$/.exec(k);if(mw&&WRE.test(mw[1])&&typeof v==='string'&&v.length<6000000&&/^[A-Za-z0-9+\/=]+$/.test(v)){var bw=new Blob([b64ab(v)],{type:'audio/wav'});setWord(mw[1],bw);await idbPut(k,bw);continue}if(!mm||!U[mm[2]]||typeof v!=='string'||v.length>3000000||!/^[A-Za-z0-9+\/=]+$/.test(v))continue;var bl=new Blob([b64ab(v)],{type:'audio/wav'});setCust(+mm[1],mm[2],bl);await idbPut(k,bl)}pm('Spielstand geladen.');setTimeout(function(){m.remove();go('home')},600)}catch(e){pm('Das ist keine gültige Sicherung.')}}
   $('#cp',m).onclick=async function(){var json=JSON.stringify({app:'lesenschreiben',v:2,S:S}),tx=$('#tx',m),ok=false;try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(json);ok=true}}catch(e){}if(!ok){tx.style.display='block';tx.value=json;tx.focus();tx.select();try{ok=document.execCommand('copy')}catch(e){}}pm(ok?'Spielstand kopiert (ohne Aufnahmen). Füge ihn zum Beispiel in Notizen ein.':'Kopieren ging nicht automatisch. Markiere den Text unten und kopiere ihn.')};
   $('#im',m).onclick=function(){$('#imF',m).click()};
   $('#imF',m).onchange=function(e){var f=e.target.files[0];if(!f||f.size>80000000)return;var r=new FileReader();r.onload=function(){importJSON(String(r.result))};r.readAsText(f)};
