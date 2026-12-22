@@ -638,7 +638,7 @@ VIEWS.home=function(){
   v.innerHTML='<div class="home"><button class="go" id="go">▶ Los geht\'s</button>'+
    '<div class="goal">Heute: '+Math.min(S.day.stars,GOAL)+' von '+GOAL+' ⭐'+(stk?' · 🔥 '+stk:'')+'<div class="gbar"><i style="width:'+pct+'%"></i></div></div>'+
    '<div class="row"><button class="bt c" id="zoo">🦒 Mein Zoo</button><button class="bt c" id="mapB">🗺️ Abenteuer</button><button class="bt a" id="free">🔤 Frei üben</button>'+(S.kino.on&&S.kino.tickets>0?'<button class="bt c" id="kinoB">🎬 Kino ('+S.kino.tickets+')</button>':'')+'</div>'+
-   '<div class="hint">Version 42 · Laute: '+esc(S.setNames[S.soundSet-1])+'</div>'+(S.seenHint?'':'<div class="notice">Für Eltern: Zahnrad gedrückt halten. Dort kannst du den Stand anpassen und den Spielstand sichern.</div>')+'</div>';
+   '<div class="hint">Version '+APPV+' · Laute: '+esc(S.setNames[S.soundSet-1])+'</div>'+(S.seenHint?'':'<div class="notice">Für Eltern: Zahnrad gedrückt halten. Dort kannst du den Stand anpassen und den Spielstand sichern.</div>')+'</div>';
   $('#go').onclick=function(){S.seenHint=true;save();go('session')};
   $('#zoo').onclick=function(){go('zoo')};$('#mapB').onclick=function(){go('map')};$('#free').onclick=function(){go('free')};if($('#kinoB'))$('#kinoB').onclick=function(){if(kinoLeft()>0)kino();else{instr('Für heute ist das Kino zu. Morgen wieder!');plus($('#kinoB'),'Morgen wieder')}};
   var t=null,g=$('#gear');
@@ -1599,10 +1599,23 @@ VIEWS.freeP=function(){shell('Frei üben','free')};
 async function sessionEndShort(my){await eggNews(my);var nz=S.newZoo.slice();S.newZoo=[];save();for(var i=0;i<nz.length;i++){var u=U[nz[i]];SFX.fanfare();confetti(2000);var pz=overlay('<div>Neu in deinem Zoo!</div><div style="font-size:100px">'+esc(u.zoo.e)+'</div>'+walker(u.zoo.e));await zooSay(u);await pz}if(my===tok)go('free')}
 
 /* ---------- Elternbereich ---------- */
+/* ---------- Neue Version laden (wichtig für die App auf dem Home-Bildschirm, dort gibt es keinen Neu-laden-Knopf) ---------- */
+var APPV=43;
+function newestV(){return fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){var v=parseInt(t,10);if(!v)throw 0;return v})}
+async function loadNew(say){
+  say('Suche nach einer neuen Version …');var v;
+  try{v=await newestV()}catch(e){say('Das hat nicht geklappt. Ist das iPad mit dem Internet verbunden?');return}
+  if(v<=APPV){say('Du hast schon die neueste Version ('+APPV+').');return}
+  say('Version '+v+' wird geladen. Das kann einen Moment dauern …');
+  try{var r=await fetch(location.pathname,{cache:'reload'});if(!r.ok)throw 0;var t=await r.text(),m=/var APPV=(\d+);/.exec(t);
+    if(!m||+m[1]<=APPV){say('Version '+v+' ist noch nicht ganz verteilt. Bitte in 10 Minuten noch einmal versuchen.');return}
+  }catch(e){say('Das Laden wurde unterbrochen. Bitte noch einmal versuchen. Es ist nichts verloren.');return}
+  save();location.reload();
+}
 function parentArea(){
   var m=document.createElement('div');m.className='modal';
   function chips(){return ORDER.map(function(id){var p=P(id);return '<button class="chip '+p.st+'" data-u="'+esc(id)+'">'+esc(label(id))+'<small>'+({neu:'neu',lernen:'lernt',kann:'kann',sicher:'sicher ⭐'})[p.st]+(p.st==='neu'?'':'<br>'+(U[id].up?p.U+'/':'')+p.L+' · '+p.days.length+'T · '+(p.rk||0)+'E'+(p.hg?' 🍎':''))+'</small></button>'}).join('')}
-  m.innerHTML='<div class="pcard"><h2>Elternbereich</h2>'+
+  m.innerHTML='<div class="pcard"><h2>Elternbereich</h2><h3>App-Version '+APPV+'</h3><div class="row" style="justify-content:flex-start"><button class="btn small" id="upd">🔄 Neue Version laden</button></div><p class="hint" id="updT">Der Spielstand bleibt dabei erhalten.</p>'+
    '<h3>Stand der Buchstaben</h3><p class="hint">Die App schaltet neue Buchstaben selbst frei, sobald höchstens zwei gerade gelernt werden. Ein Buchstabe wird „sicher“ (Tier zieht in den Zoo), wenn er groß und klein je 25 Mal (bei „kann“: 10 Mal) richtig geschrieben wurde, an mindestens 3 Lerntagen, und 6 Mal ohne Hilfe erkannt wurde (Buchstabe sehen, Laut wählen). Pro Tag zählen höchstens 10 Mal groß, 10 Mal klein und 2 Mal Erkennen. Ein Lerntag zählt ab 5 geschriebenen Buchstaben. Sichere Buchstaben kommen nach einer Woche zum Tier-Check. Anzeige: groß/klein · Lerntage (T) · Erkennen (E). Antippen ändert den Stand: neu → lernt → kann → sicher.</p><div class="chips" id="chips">'+chips()+'</div>'+
    '<h3>Eigene Wörter</h3><textarea id="cw" rows="2">'+esc(S.custom.join(', '))+'</textarea><p class="hint">Mit Komma trennen. Wörter dürfen alle Buchstaben enthalten, die gerade geübt werden, dazu immer a, m, l, i, o, e, s. Wörter mit Buchstaben, die gerade gelernt werden, kommen bevorzugt.</p><button class="btn small" id="cwS">Wörter speichern</button>'+
    '<h3>Einstellungen</h3><label>Buchstabengröße: <b id="szV">'+S.size+' %</b><br><input type="range" id="sz" min="15" max="60" step="5" value="'+S.size+'" style="width:100%"></label><label>Größe beim Wort-Schreiben: <b id="wszV">'+S.wsize+' %</b><br><input type="range" id="wsz" min="15" max="60" step="5" value="'+S.wsize+'" style="width:100%"></label><label>Strichdicke beim Schreiben: <b id="pnV">'+S.pen+'</b><br><input type="range" id="pn" min="1" max="6" step="1" value="'+S.pen+'" style="width:100%"></label><p class="hint">Größe = Höhe eines Großbuchstabens im Kästchen. Gilt ab der nächsten Schreibseite.</p><label><input type="checkbox" id="fg"'+(S.finger?' checked':'')+'> Auch mit dem Finger schreiben</label><label><input type="checkbox" id="sp"'+(S.speak?' checked':'')+'> Anweisungen vorlesen</label><p class="hint">Bessere Stimme für Wörter: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch, dort eine „erweiterte“ Stimme laden. Die App nimmt sie automatisch. Aktuell: '+esc(deVoice?deVoice.name:'Standard')+'</p>'+
@@ -1615,6 +1628,8 @@ function parentArea(){
   function pm(t){$('#pm',m).textContent=t}
   function bindChips(){m.querySelectorAll('.chip').forEach(function(c){c.onclick=function(){var id=c.getAttribute('data-u'),p=P(id);p.st=ST[(ST.indexOf(p.st)+1)%ST.length];if(p.st==='lernen')p.was='';if(p.st==='neu')S.fresh=S.fresh.filter(function(x){return x!==id});save();$('#chips',m).innerHTML=chips();bindChips()}})}
   bindChips();
+  var ub=$('#upd',m),us=function(t){$('#updT',m).textContent=t};ub.onclick=async function(){ub.disabled=true;await loadNew(us);ub.disabled=false};
+  newestV().then(function(v){if(v>APPV&&!ub.disabled)us('✨ Version '+v+' ist da. Der Spielstand bleibt erhalten.')}).catch(function(){});
   $('#silb',m).onchange=function(){S.silben=this.checked;save();pm(S.silben?'Silben werden farbig angezeigt.':'Silben werden nicht mehr markiert.')};
   $('#kSave',m).onclick=function(){var k=S.kino;k.on=$('#kOn',m).checked;k.lim=$('#kLim',m).checked;k.min=Math.max(1,Math.min(30,+$('#kMin',m).value||5));k.perDay=Math.max(1,Math.min(10,+$('#kDay',m).value||2));k.tickets=Math.max(0,Math.min(50,+$('#kTk',m).value||0));k.vids=$('#kVid',m).value.split(/\s+/).map(ytId).filter(Boolean).filter(function(x,i,a){return a.indexOf(x)===i});save();pm('Kino gespeichert: '+k.vids.length+' eigene Videos'+(k.vids.length?'':' (es laufen die ausgesuchten Maus-Videos)')+'.')};
   $('#kChk',m).onclick=function(){kinoCheck()};
