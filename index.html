@@ -637,7 +637,7 @@ VIEWS.home=function(){
   v.innerHTML='<div class="home"><button class="go" id="go">▶ Los geht\'s</button>'+
    '<div class="goal">Heute: '+Math.min(S.day.stars,GOAL)+' von '+GOAL+' ⭐'+(stk?' · 🔥 '+stk:'')+'<div class="gbar"><i style="width:'+pct+'%"></i></div></div>'+
    '<div class="row"><button class="bt c" id="zoo">🦒 Mein Zoo</button><button class="bt c" id="mapB">🗺️ Abenteuer</button><button class="bt a" id="free">🔤 Frei üben</button>'+(S.kino.on&&S.kino.tickets>0?'<button class="bt c" id="kinoB">🎬 Kino ('+S.kino.tickets+')</button>':'')+'</div>'+
-   '<div class="hint">Version 40 · Laute: '+esc(S.setNames[S.soundSet-1])+'</div>'+(S.seenHint?'':'<div class="notice">Für Eltern: Zahnrad gedrückt halten. Dort kannst du den Stand anpassen und den Spielstand sichern.</div>')+'</div>';
+   '<div class="hint">Version 41 · Laute: '+esc(S.setNames[S.soundSet-1])+'</div>'+(S.seenHint?'':'<div class="notice">Für Eltern: Zahnrad gedrückt halten. Dort kannst du den Stand anpassen und den Spielstand sichern.</div>')+'</div>';
   $('#go').onclick=function(){S.seenHint=true;save();go('session')};
   $('#zoo').onclick=function(){go('zoo')};$('#mapB').onclick=function(){go('map')};$('#free').onclick=function(){go('free')};if($('#kinoB'))$('#kinoB').onclick=function(){if(kinoLeft()>0)kino();else{instr('Für heute ist das Kino zu. Morgen wieder!');plus($('#kinoB'),'Morgen wieder')}};
   var t=null,g=$('#gear');
@@ -1365,11 +1365,9 @@ async function capNotice(id,free,my){var t=free?CAPMSG:CAPSHORT,z=U[id].zoo;var 
 var SIM={b:'d p',d:'b t',p:'b t',m:'n',n:'m',f:'w',w:'f',e:'i',i:'e',o:'u',u:'o',k:'g',g:'k',t:'d',s:'z',z:'s',ei:'au',au:'ei',eu:'au',sch:'ch',ch:'sch',a:'o',ö:'o',ü:'u',l:'n',r:'l',h:'f',j:'l',st:'sp',sp:'st',pf:'f',x:'s',qu:'k'};
 var EXD=['c','y','v','ä','qu','x','ie'],SAME=[['f','v'],['e','ä'],['k','c','g'],['i','ie'],['j','y']];
 function sameSnd(a,b){return SAME.some(function(g){return g.indexOf(a)>=0&&g.indexOf(b)>=0&&!(a==='k'&&b==='g')&&!(a==='g'&&b==='k')})}
-/* klingen im Anlaut oder Auslaut gleich, sind also keine fairen falschen Antworten; h ist zu leise */
-var NOTWITH={a:'au ei',e:'ei eu',i:'ei eu',o:'eu au',u:'au',au:'a u o',ei:'a i e',eu:'o i e',s:'st z',z:'s t',t:'z st',p:'pf sp',f:'pf',pf:'p f',st:'s sch t sp',sp:'s sch p st',sch:'st sp'};
 function recogTask(id,variant,similar,my,first){return new Promise(async function(resolve){
   var u=U[id],shown=variant==='U'?u.up:variant==='L'?u.lo:(u.up?u.up+' '+u.lo:u.lo);
-  var nw=(NOTWITH[id]||'').split(' '),pool=ORDER.filter(function(x){return x!==id&&x!=='h'&&nw.indexOf(x)<0&&EXD.indexOf(x)<0&&!sameSnd(x,id)}),sims=(SIM[id]||'').split(' ').filter(function(x){return x&&pool.indexOf(x)>=0}),ds;
+  var pool=ORDER.filter(function(x){return x!==id&&EXD.indexOf(x)<0&&!sameSnd(x,id)}),sims=(SIM[id]||'').split(' ').filter(function(x){return x&&pool.indexOf(x)>=0}),ds;
   if(similar&&sims.length){ds=[shuffle(sims)[0]];ds.push(shuffle(pool.filter(function(x){return x!==ds[0]&&sims.indexOf(x)<0}))[0])}
   else ds=shuffle(pool.filter(function(x){return sims.indexOf(x)<0})).slice(0,2);
   var opts=shuffle([id].concat(ds));preLaute(opts);var v=$('#view'),firstTry=true,done=false,q='Welcher Laut passt zu diesem Buchstaben?';
