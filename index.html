@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Lesen und Schreiben üben</title>
 <meta name="theme-color" content="#ffffff">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lesen lernen">
 <style>
@@ -68,6 +68,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 .wbox{position:relative;flex:1;min-height:200px}
 .wr{position:absolute;left:0;top:0;right:0;bottom:0;background:#fff;border-radius:22px;overflow:hidden}
 .wr canvas{position:absolute;left:0;top:0;touch-action:none}
+*{touch-action:manipulation}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select{font-size:16px!important}
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 .cell,.wcells,.cells,.wr{touch-action:none}
 *{-webkit-touch-callout:none}
@@ -635,7 +637,7 @@ VIEWS.home=function(){
   v.innerHTML='<div class="home"><button class="go" id="go">▶ Los geht\'s</button>'+
    '<div class="goal">Heute: '+Math.min(S.day.stars,GOAL)+' von '+GOAL+' ⭐'+(stk?' · 🔥 '+stk:'')+'<div class="gbar"><i style="width:'+pct+'%"></i></div></div>'+
    '<div class="row"><button class="bt c" id="zoo">🦒 Mein Zoo</button><button class="bt c" id="mapB">🗺️ Abenteuer</button><button class="bt a" id="free">🔤 Frei üben</button>'+(S.kino.on&&S.kino.tickets>0?'<button class="bt c" id="kinoB">🎬 Kino ('+S.kino.tickets+')</button>':'')+'</div>'+
-   '<div class="hint">Version 39 · Laute: '+esc(S.setNames[S.soundSet-1])+'</div>'+(S.seenHint?'':'<div class="notice">Für Eltern: Zahnrad gedrückt halten. Dort kannst du den Stand anpassen und den Spielstand sichern.</div>')+'</div>';
+   '<div class="hint">Version 40 · Laute: '+esc(S.setNames[S.soundSet-1])+'</div>'+(S.seenHint?'':'<div class="notice">Für Eltern: Zahnrad gedrückt halten. Dort kannst du den Stand anpassen und den Spielstand sichern.</div>')+'</div>';
   $('#go').onclick=function(){S.seenHint=true;save();go('session')};
   $('#zoo').onclick=function(){go('zoo')};$('#mapB').onclick=function(){go('map')};$('#free').onclick=function(){go('free')};if($('#kinoB'))$('#kinoB').onclick=function(){if(kinoLeft()>0)kino();else{instr('Für heute ist das Kino zu. Morgen wieder!');plus($('#kinoB'),'Morgen wieder')}};
   var t=null,g=$('#gear');
@@ -1720,9 +1722,34 @@ function parentArea(){
 }
 
 /* Zoomen verhindern (iOS ignoriert user-scalable=no) */
-['gesturestart','gesturechange','gestureend'].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()},{passive:false})});
-document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
-var lastTouch=0;document.addEventListener('touchend',function(e){var t=Date.now();if(t-lastTouch<350&&!(e.target.closest&&e.target.closest('input,textarea,select')))e.preventDefault();lastTouch=t},{passive:false});
+/* ---------- Kein Zoom ---------- */
+/* Wie stark ist gerade gezoomt? Ist doch einmal gezoomt, bleibt das Herauszoomen erlaubt und die App setzt selbst zurück. */
+function zoomed(){try{return window.visualViewport?visualViewport.scale>1.02:document.documentElement.clientWidth/window.innerWidth>1.02}catch(e){return false}}
+var ZT=null;
+function unzoom(){clearTimeout(ZT);ZT=setTimeout(function(){if(!zoomed()||FING>0)return;var m=document.querySelector('meta[name=viewport]'),c=m.getAttribute('content');
+  m.setAttribute('content','width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1.001');setTimeout(function(){m.setAttribute('content',c);window.scrollTo(0,0)},60)},250)}
+var FING=0,TP={},lastTouch=0;
+function noZoom(e){if(!zoomed()&&e.cancelable)e.preventDefault()}
+function inField(t){return !!(t&&t.closest&&t.closest('input,textarea,select'))}
+['gesturestart','gesturechange','gestureend'].forEach(function(n){document.addEventListener(n,noZoom,{passive:false,capture:true})});
+document.addEventListener('touchstart',function(e){FING=e.touches.length;
+  for(var i=0;i<e.changedTouches.length;i++){var c=e.changedTouches[i];TP[c.identifier]={x:c.clientX,y:c.clientY,t:Date.now(),mv:false,own:false}}
+  if(FING>1){if(!zoomed()&&e.cancelable){e.preventDefault();for(i=0;i<e.changedTouches.length;i++)TP[e.changedTouches[i].identifier].own=true}}
+},{passive:false,capture:true});
+document.addEventListener('touchmove',function(e){
+  for(var i=0;i<e.changedTouches.length;i++){var c=e.changedTouches[i],p=TP[c.identifier];if(p&&Math.abs(c.clientX-p.x)+Math.abs(c.clientY-p.y)>18)p.mv=true}
+  if(e.touches.length>1)noZoom(e)},{passive:false,capture:true});
+/* Schnelles Doppeltippen oder Tippen mit aufliegendem Handballen: Zoom sperren, den Tipp aber trotzdem ausführen */
+document.addEventListener('touchend',function(e){FING=e.touches.length;var now=Date.now(),quick=now-lastTouch<350;lastTouch=now;
+  for(var i=0;i<e.changedTouches.length;i++){var c=e.changedTouches[i],p=TP[c.identifier],t=c.target;delete TP[c.identifier];if(!p||inField(t))continue;
+    if(!quick&&!p.own)continue;
+    if(!p.own){if(!e.cancelable)continue;e.preventDefault()}
+    if(p.mv||now-p.t>600||(c.radiusX||0)>32||!t.closest||t.closest('.wr,.cell,:disabled'))continue;
+    t.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window,clientX:c.clientX,clientY:c.clientY}))}
+  unzoom()},{passive:false,capture:true});
+document.addEventListener('touchcancel',function(e){FING=e.touches.length;for(var i=0;i<e.changedTouches.length;i++)delete TP[e.changedTouches[i].identifier];unzoom()},true);
+document.addEventListener('focusout',unzoom,true);
+if(window.visualViewport)visualViewport.addEventListener('resize',unzoom);
 document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:false});
 go('home');
 })();
