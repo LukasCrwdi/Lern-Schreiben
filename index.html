@@ -635,7 +635,7 @@ VIEWS.home=function(){
   v.innerHTML='<div class="home"><button class="go" id="go">▶ Los geht\'s</button>'+
    '<div class="goal">Heute: '+Math.min(S.day.stars,GOAL)+' von '+GOAL+' ⭐'+(stk?' · 🔥 '+stk:'')+'<div class="gbar"><i style="width:'+pct+'%"></i></div></div>'+
    '<div class="row"><button class="bt c" id="zoo">🦒 Mein Zoo</button><button class="bt c" id="mapB">🗺️ Abenteuer</button><button class="bt a" id="free">🔤 Frei üben</button>'+(S.kino.on&&S.kino.tickets>0?'<button class="bt c" id="kinoB">🎬 Kino ('+S.kino.tickets+')</button>':'')+'</div>'+
-   '<div class="hint">Version 38 · Laute: '+esc(S.setNames[S.soundSet-1])+'</div>'+(S.seenHint?'':'<div class="notice">Für Eltern: Zahnrad gedrückt halten. Dort kannst du den Stand anpassen und den Spielstand sichern.</div>')+'</div>';
+   '<div class="hint">Version 39 · Laute: '+esc(S.setNames[S.soundSet-1])+'</div>'+(S.seenHint?'':'<div class="notice">Für Eltern: Zahnrad gedrückt halten. Dort kannst du den Stand anpassen und den Spielstand sichern.</div>')+'</div>';
   $('#go').onclick=function(){S.seenHint=true;save();go('session')};
   $('#zoo').onclick=function(){go('zoo')};$('#mapB').onclick=function(){go('map')};$('#free').onclick=function(){go('free')};if($('#kinoB'))$('#kinoB').onclick=function(){if(kinoLeft()>0)kino();else{instr('Für heute ist das Kino zu. Morgen wieder!');plus($('#kinoB'),'Morgen wieder')}};
   var t=null,g=$('#gear');
@@ -1363,20 +1363,29 @@ async function capNotice(id,free,my){var t=free?CAPMSG:CAPSHORT,z=U[id].zoo;var 
 var SIM={b:'d p',d:'b t',p:'b t',m:'n',n:'m',f:'w',w:'f',e:'i',i:'e',o:'u',u:'o',k:'g',g:'k',t:'d',s:'z',z:'s',ei:'au',au:'ei',eu:'au',sch:'ch',ch:'sch',a:'o',ö:'o',ü:'u',l:'n',r:'l',h:'f',j:'l',st:'sp',sp:'st',pf:'f',x:'s',qu:'k'};
 var EXD=['c','y','v','ä','qu','x','ie'],SAME=[['f','v'],['e','ä'],['k','c','g'],['i','ie'],['j','y']];
 function sameSnd(a,b){return SAME.some(function(g){return g.indexOf(a)>=0&&g.indexOf(b)>=0&&!(a==='k'&&b==='g')&&!(a==='g'&&b==='k')})}
+/* klingen im Anlaut oder Auslaut gleich, sind also keine fairen falschen Antworten; h ist zu leise */
+var NOTWITH={a:'au ei',e:'ei eu',i:'ei eu',o:'eu au',u:'au',au:'a u o',ei:'a i e',eu:'o i e',s:'st z',z:'s t',t:'z st',p:'pf sp',f:'pf',pf:'p f',st:'s sch t sp',sp:'s sch p st',sch:'st sp'};
 function recogTask(id,variant,similar,my,first){return new Promise(async function(resolve){
   var u=U[id],shown=variant==='U'?u.up:variant==='L'?u.lo:(u.up?u.up+' '+u.lo:u.lo);
-  var pool=ORDER.filter(function(x){return x!==id&&EXD.indexOf(x)<0&&!sameSnd(x,id)}),sims=(SIM[id]||'').split(' ').filter(function(x){return x&&pool.indexOf(x)>=0}),ds;
+  var nw=(NOTWITH[id]||'').split(' '),pool=ORDER.filter(function(x){return x!==id&&x!=='h'&&nw.indexOf(x)<0&&EXD.indexOf(x)<0&&!sameSnd(x,id)}),sims=(SIM[id]||'').split(' ').filter(function(x){return x&&pool.indexOf(x)>=0}),ds;
   if(similar&&sims.length){ds=[shuffle(sims)[0]];ds.push(shuffle(pool.filter(function(x){return x!==ds[0]&&sims.indexOf(x)<0}))[0])}
   else ds=shuffle(pool.filter(function(x){return sims.indexOf(x)<0})).slice(0,2);
-  var opts=shuffle([id].concat(ds));preLaute(opts);var v=$('#view'),busy=true,firstTry=true,done=false,q='Welcher Laut passt zu diesem Buchstaben?';
+  var opts=shuffle([id].concat(ds));preLaute(opts);var v=$('#view'),firstTry=true,done=false,q='Welcher Laut passt zu diesem Buchstaben?';
   v.innerHTML='<div class="stage"><div class="banner">👀 '+q+'</div><div class="bigword" style="font-size:110px">'+esc(shown)+'</div><div class="cards">'+opts.map(function(o,i){return '<button class="card2 lf" data-u="'+esc(o)+'">🔊<small>'+(i+1)+'</small></button>'}).join('')+'</div><div class="row"><button class="btn sec" id="rep">🔊 Nochmal hören</button></div></div>';
   var cs=v.querySelectorAll('.lf');
-  var sq=0;async function seq(){var me=++sq;busy=true;for(var i=0;i<opts.length;i++){if(my!==tok||done||me!==sq)break;cs[i].classList.add('hl');await playLaut(opts[i]);if(me!==sq)break;await sleep(350);cs[i].classList.remove('hl');await sleep(100)}cs.forEach(function(c){c.classList.remove('hl')});if(me===sq)busy=false}
-  $('#rep').onclick=function(){seq()};
-  cs.forEach(function(b){b.onclick=function(){if(done)return;sq++;cs.forEach(function(c){c.classList.remove('hl')});var o=b.getAttribute('data-u');
-    if(o===id){done=true;b.classList.add('right');SFX.pling();if(firstTry)addStars(1,b);setTimeout(function(){resolve(firstTry)},700)}
-    else{firstTry=false;SFX.bonk();b.classList.add('shake');setTimeout(function(){b.classList.remove('shake');seq()},500)}}});
-  await sleep(300);if(my!==tok)return;if(first)await instr(q);if(my!==tok)return;await sleep(200);seq();
+  /* Tippen spielt immer den Laut. Erst wenn er diesen Laut schon gehört hat, zählt das Tippen als Antwort. */
+  var sq=0,heard={};
+  function mark(i){cs.forEach(function(c,j){c.classList.toggle('hl',j===i)})}
+  async function seq(all){var me=++sq;
+    for(var i=0;i<opts.length;i++){if(!all&&heard[i])continue;if(my!==tok||done||me!==sq)return;mark(i);await playLaut(opts[i]);if(my!==tok||me!==sq)return;heard[i]=true;await sleep(350);if(me!==sq)return;mark(-1);await sleep(100)}}
+  $('#rep').onclick=function(){if(!done)seq(true)};
+  cs.forEach(function(b,i){b.onclick=async function(){if(done)return;var me=++sq,ans=!!heard[i],o=opts[i];mark(i);
+    if(ans&&o===id)done=true;
+    await playLaut(o);if(my!==tok||me!==sq)return;heard[i]=true;await sleep(150);if(my!==tok||me!==sq)return;mark(-1);
+    if(!ans){await sleep(350);if(my===tok&&me===sq)seq(false);return}
+    if(o===id){b.classList.add('right');SFX.pling();if(firstTry)addStars(1,b);setTimeout(function(){resolve(firstTry)},700)}
+    else{firstTry=false;SFX.bonk();b.classList.add('shake');setTimeout(function(){b.classList.remove('shake');if(my===tok&&me===sq)seq(true)},600)}}});
+  await sleep(300);if(my!==tok)return;if(first&&!sq)await instr(q);if(my!==tok||sq)return;await sleep(200);if(my===tok&&!sq)seq(true);
 })}
 async function stepRecog(id,my){
   var p=P(id),u=U[id],rk=p.rk||0,variant=u.up?['pair','U','L'][rk%3]:'L';
