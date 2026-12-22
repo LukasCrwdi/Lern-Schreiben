@@ -635,7 +635,7 @@ VIEWS.home=function(){
   v.innerHTML='<div class="home"><button class="go" id="go">▶ Los geht\'s</button>'+
    '<div class="goal">Heute: '+Math.min(S.day.stars,GOAL)+' von '+GOAL+' ⭐'+(stk?' · 🔥 '+stk:'')+'<div class="gbar"><i style="width:'+pct+'%"></i></div></div>'+
    '<div class="row"><button class="bt c" id="zoo">🦒 Mein Zoo</button><button class="bt c" id="mapB">🗺️ Abenteuer</button><button class="bt a" id="free">🔤 Frei üben</button>'+(S.kino.on&&S.kino.tickets>0?'<button class="bt c" id="kinoB">🎬 Kino ('+S.kino.tickets+')</button>':'')+'</div>'+
-   '<div class="hint">Version 37 · Laute: '+esc(S.setNames[S.soundSet-1])+'</div>'+(S.seenHint?'':'<div class="notice">Für Eltern: Zahnrad gedrückt halten. Dort kannst du den Stand anpassen und den Spielstand sichern.</div>')+'</div>';
+   '<div class="hint">Version 38 · Laute: '+esc(S.setNames[S.soundSet-1])+'</div>'+(S.seenHint?'':'<div class="notice">Für Eltern: Zahnrad gedrückt halten. Dort kannst du den Stand anpassen und den Spielstand sichern.</div>')+'</div>';
   $('#go').onclick=function(){S.seenHint=true;save();go('session')};
   $('#zoo').onclick=function(){go('zoo')};$('#mapB').onclick=function(){go('map')};$('#free').onclick=function(){go('free')};if($('#kinoB'))$('#kinoB').onclick=function(){if(kinoLeft()>0)kino();else{instr('Für heute ist das Kino zu. Morgen wieder!');plus($('#kinoB'),'Morgen wieder')}};
   var t=null,g=$('#gear');
@@ -1181,10 +1181,10 @@ async function stepMemory(my){
   instr('Finde die Paare!');
   await new Promise(function(res){v.querySelectorAll('.mc').forEach(function(b){b.onclick=function(){
     var i=+b.getAttribute('data-i'),c=cards[i];if(lock||b.classList.contains('up'))return;
-    b.classList.add('up');open.push(b);if(c.t==='L')playLaut(c.id);
+    b.classList.add('up');open.push(b);
     if(open.length<2)return;tries++;
     var a=cards[+open[0].getAttribute('data-i')],d=cards[+open[1].getAttribute('data-i')];
-    if(a.p===d.p){open.forEach(function(x){x.classList.add('got')});open=[];found++;SFX.pling();addStars(1,b);if(a.w)setTimeout(function(){sayWord(a.w,.85)},250);if(found>=pairs.length){setTimeout(res,900)}}
+    if(a.p===d.p){open.forEach(function(x){x.classList.add('got')});open=[];found++;SFX.pling();addStars(1,b);setTimeout(function(){if(my!==tok)return;if(a.w)sayWord(a.w,.85);else playLaut(a.id)},250);if(found>=pairs.length){setTimeout(res,1500)}}
     else{lock=true;setTimeout(function(){open.forEach(function(x){x.classList.remove('up')});open=[];lock=false},1200)}
   }})});
   if(my!==tok)return;SFX.page();confetti(1200);addStars(2);await sleep(600);
